@@ -1363,16 +1363,24 @@
       .slide-hero {
         padding: 28px 28px 20px;
       }
-      .slide-hero::before {
-        top: -24px;
-        left: 72px;
+     .slide-hero::before {
+        top: -10px;
+        left: 175px;
         width: 430px;
         height: 430px;
-        opacity: 0.38;
+        opacity: 0.34;
+        -webkit-mask-image:
+          radial-gradient(circle at 55% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 82%, rgba(0, 0, 0, 0) 100%),
+          linear-gradient(to right, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.95) 28%, rgba(0, 0, 0, 1) 100%);
+        -webkit-mask-composite: source-in;
+        mask-image:
+          radial-gradient(circle at 55% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0.45) 82%, rgba(0, 0, 0, 0) 100%),
+          linear-gradient(to right, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.95) 28%, rgba(0, 0, 0, 1) 100%);
+        mask-composite: intersect;
       }
 
       body.light-mode .slide-hero::before {
-        opacity: 0.30;
+        opacity: 0.26;
       }
 
       .hero-top {
