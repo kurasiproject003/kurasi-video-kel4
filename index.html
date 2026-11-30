@@ -318,24 +318,24 @@
 .slide-hero::before {
       content: "";
       position: absolute;
-      top: -12px;
-      left: 58px;
-      width: 265px;
-      height: 265px;
+      top: 12px;
+      left: 16px;
+      width: 205px;
+      height: 205px;
       background-image: url("./UNPAM_logo1.png");
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
-      opacity: 0.45;
+      opacity: 0.34;
       mix-blend-mode: normal;
       pointer-events: none;
       z-index: 1;
-      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 15) 100%);
-      mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0.2) 88%, rgba(0, 0, 0, 15) 100%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0.38) 84%, rgba(0, 0, 0, 0) 100%);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0.38) 84%, rgba(0, 0, 0, 0) 100%);
     }
 
     body.light-mode .slide-hero::before {
-      opacity: 0.36;
+      opacity: 0.28;
       mix-blend-mode: normal;
     }
     body.light-mode .slide-hero {
@@ -1362,6 +1362,17 @@
 
       .slide-hero {
         padding: 28px 28px 20px;
+      }
+      .slide-hero::before {
+        top: -24px;
+        left: 72px;
+        width: 430px;
+        height: 430px;
+        opacity: 0.38;
+      }
+
+      body.light-mode .slide-hero::before {
+        opacity: 0.30;
       }
 
       .hero-top {
