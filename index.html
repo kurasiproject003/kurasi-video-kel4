@@ -2116,49 +2116,17 @@
             </div>
           </div>
 
-          <div class="anime-character-card">
-            <svg class="anime-svg-stage" id="animeMascotSvg" viewBox="0 0 180 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter Anime Mahasiswa Teknik Elektro Jas Almamater UNPAM">
-              <circle cx="90" cy="86" r="62" fill="rgba(99,102,241,0.16)"/>
-              <!-- Rambut belakang gaya anime -->
-              <path d="M54 66C50 38 72 20 94 20C118 20 134 38 130 68L136 96L46 94L54 66Z" fill="#1e293b"/>
-              <!-- Lengan kanan melambai -->
-              <g class="anime-arm-wave">
-                <path d="M124 114L152 88" stroke="#1e3a8a" stroke-width="15" stroke-linecap="round"/>
-                <circle cx="155" cy="85" r="7.5" fill="#fde68a"/>
-              </g>
-              <!-- Jas Almamater UNPAM (Biru Tua / Navy dengan aksen emas) -->
-              <path d="M52 180L56 122C56 112 66 106 78 106H102C114 106 124 112 124 122L128 180H52Z" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
-              <!-- Kemeja putih & dasi -->
-              <polygon points="82,107 98,107 90,148" fill="#f8fafc"/>
-              <polygon points="88,113 92,113 94,142 90,152 86,142" fill="#2563eb"/>
-              <!-- Kerah jas & emblem UNPAM di dada kanan -->
-              <path d="M78 107L86 128L74 124Z" fill="#1e3a8a"/>
-              <path d="M102 107L94 128L106 124Z" fill="#1e3a8a"/>
-              <circle cx="107" cy="128" r="5.5" fill="#facc15" stroke="#172554" stroke-width="1"/>
-              <!-- Lengan kiri -->
-              <path d="M56 114L38 144" stroke="#1e3a8a" stroke-width="15" stroke-linecap="round"/>
-              <circle cx="36" cy="147" r="7" fill="#fde68a"/>
-              <!-- Wajah anime -->
-              <path d="M62 56C62 42 74 34 90 34C106 34 118 42 118 56V76C118 91 105 101 90 101C75 101 62 91 62 76V56Z" fill="#fde68a"/>
-              <!-- Telinga -->
-              <ellipse cx="60" cy="70" rx="4.5" ry="7" fill="#fcd34d"/>
-              <ellipse cx="120" cy="70" rx="4.5" ry="7" fill="#fcd34d"/>
-              <!-- Mata anime -->
-              <ellipse cx="76" cy="68" rx="6" ry="7.5" fill="#0f172a"/>
-              <circle cx="74.5" cy="65.5" r="2.3" fill="#ffffff"/>
-              <circle cx="77.5" cy="70.5" r="1.2" fill="#93c5fd"/>
-              <ellipse cx="104" cy="68" rx="6" ry="7.5" fill="#0f172a"/>
-              <circle cx="102.5" cy="65.5" r="2.3" fill="#ffffff"/>
-              <circle cx="105.5" cy="70.5" r="1.2" fill="#93c5fd"/>
-              <!-- Alis & senyum -->
-              <path d="M69 57C72 55 78 55 81 57" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-              <path d="M99 57C102 55 108 55 111 57" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
-              <path d="M84 82C87 86 93 86 96 82" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
-              <!-- Poni anime -->
-              <path d="M60 62C62 40 76 30 92 30C108 30 120 40 120 62L111 49L102 63L92 47L81 64L71 50L60 62Z" fill="#1e293b"/>
-            </svg>
-            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk sapaan maskot UNPAM">
-              "Halo! Pakai jas almamater UNPAM, siap bantu kamu belajar materi elektro &amp; tugas kuliah!"
+          <div class="anime-character-card" id="mascotCardSlide2">
+            <div style="font-size:10.5px; font-weight:800; color:var(--accent-text); letter-spacing:0.03em;">MASKOT PANDUAN • KHUSNUL</div>
+            <img
+              id="mascotKhusnulImg"
+              src="https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600"
+              onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8&sz=w600';"
+              alt="Maskot Khusnul — Teknik Elektro UNPAM"
+              style="width:100%; max-width:168px; aspect-ratio:3/4; object-fit:cover; border-radius:14px; border:1px solid var(--border); cursor:pointer;"
+            >
+            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk sapaan Khusnul">
+              "Halo, saya Khusnul! Pilih matkul di kolom cari, lalu tonton video sambil cek ringkasan &amp; istilah."
             </button>
           </div>
         </div>
@@ -2195,12 +2163,19 @@
             </div>
           </div>
 
-          <div class="anime-character-card">
-            <div style="font-size:12px; font-weight:800; color:var(--accent-text);">Maskot Elektro UNPAM</div>
-            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">
-              Fokus per topik, simpan progres belajar, dan kelola tugas kelas pekerja tanpa ribet.
-            </div>
-            <button type="button" class="tasks-link-btn" id="guideJumpTopikBtn" style="width:100%; justify-content:center; margin-top:4px;">
+          <div class="anime-character-card" id="mascotCardSlide3">
+            <div style="font-size:10.5px; font-weight:800; color:var(--mint-text); letter-spacing:0.03em;">MASKOT FITUR • STEFANUS</div>
+            <img
+              id="mascotStefanusImg"
+              src="https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600"
+              onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8&sz=w600';"
+              alt="Maskot Stefanus — Teknik Elektro UNPAM"
+              style="width:100%; max-width:168px; aspect-ratio:3/4; object-fit:cover; border-radius:14px; border:1px solid var(--border); cursor:pointer;"
+            >
+            <button type="button" class="anime-bubble-btn" id="stefanusBubbleBtn" title="Klik untuk sapaan Stefanus">
+              "Halo, saya Stefanus! Simpan pengingat tugas mingguan &amp; bagikan video ke WhatsApp kelas."
+            </button>
+            <button type="button" class="tasks-link-btn" id="guideJumpTopikBtn" style="width:100%; justify-content:center; margin-top:2px;">
               Lihat Daftar Topik
             </button>
           </div>
@@ -2786,30 +2761,38 @@
     }
   });
 
-  // Interaksi Karakter Anime Jas UNPAM
-  const animeMascotSvg = document.getElementById("animeMascotSvg");
+  // Interaksi Maskot Slide 2 (Khusnul) & Slide 3 (Stefanus)
+  const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
   const animeBubbleBtn = document.getElementById("animeBubbleBtn");
-  const animeLines = [
-    '"Halo! Pakai jas almamater UNPAM, siap bantu kamu belajar materi elektro & tugas kuliah!"',
-    '"Tip kelas pekerja: putar video, lalu buka tab Istilah—videonya tetap jalan tanpa ngulang dari awal!"',
-    '"Butuh rangkuman cepat? Klik Ringkasan untuk baca inti materi dalam satu paragraf padat."'
+  const khusnulLines = [
+    '"Halo, saya Khusnul! Pilih matkul di kolom cari, lalu tonton video sambil cek ringkasan & istilah."',
+    '"Tip dari Khusnul: buka Ringkasan atau Istilah saat video memutar agar video tetap aktif."'
   ];
-  let animeLineIdx = 0;
+  let khusnulIdx = 0;
 
-  function triggerAnimeGreeting() {
-    animeLineIdx = (animeLineIdx + 1) % animeLines.length;
-    if (animeBubbleBtn) {
-      animeBubbleBtn.textContent = animeLines[animeLineIdx];
-    }
-    if (animeMascotSvg) {
-      animeMascotSvg.classList.remove("waving");
-      void animeMascotSvg.offsetWidth;
-      animeMascotSvg.classList.add("waving");
-    }
+  function cycleKhusnulTip() {
+    khusnulIdx = (khusnulIdx + 1) % khusnulLines.length;
+    if (animeBubbleBtn) animeBubbleBtn.textContent = khusnulLines[khusnulIdx];
   }
 
-  if (animeMascotSvg) animeMascotSvg.addEventListener("click", triggerAnimeGreeting);
-  if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", triggerAnimeGreeting);
+  if (mascotKhusnulImg) mascotKhusnulImg.addEventListener("click", cycleKhusnulTip);
+  if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", cycleKhusnulTip);
+
+  const mascotStefanusImg = document.getElementById("mascotStefanusImg");
+  const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
+  const stefanusLines = [
+    '"Halo, saya Stefanus! Simpan pengingat tugas mingguan & bagikan video ke WhatsApp kelas."',
+    '"Tip dari Stefanus: pakai chip matkul dan kategori tugas agar salinan ke Google Tasks makin rapi."'
+  ];
+  let stefanusIdx = 0;
+
+  function cycleStefanusTip() {
+    stefanusIdx = (stefanusIdx + 1) % stefanusLines.length;
+    if (stefanusBubbleBtn) stefanusBubbleBtn.textContent = stefanusLines[stefanusIdx];
+  }
+
+  if (mascotStefanusImg) mascotStefanusImg.addEventListener("click", cycleStefanusTip);
+  if (stefanusBubbleBtn) stefanusBubbleBtn.addEventListener("click", cycleStefanusTip);
 
   const guideJumpTopikBtn = document.getElementById("guideJumpTopikBtn");
   if (guideJumpTopikBtn) {
