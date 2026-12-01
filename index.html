@@ -1458,6 +1458,72 @@
       transform: translateX(-50%) translateY(0);
     }
 
+
+    /* Mode Fokus 1 Topik: melebar penuh ke kiri-kanan layar */
+    body.focus-mode #cardsContainer {
+      display: block !important;
+      grid-template-columns: 1fr !important;
+      gap: 0 !important;
+    }
+
+    body.focus-mode .topic-card {
+      width: 100%;
+      max-width: 100%;
+      padding: 22px 24px;
+      border-radius: 20px;
+    }
+
+    body.focus-mode .topic-title {
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      line-height: 1.35;
+    }
+
+    body.focus-mode .tool-pills {
+      max-width: 560px;
+    }
+
+    body.focus-mode .btn-wa-share {
+      max-width: 560px;
+    }
+
+    .focus-toolbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    body.focus-mode .focus-toolbar {
+      display: flex;
+    }
+
+    .focus-back-btn {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .focus-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     /* Mode Desktop (>= 768px): Hero Luwes & Menyatu */
     @media (min-width: 768px) {
       .slide-hero::before {
@@ -1979,6 +2045,15 @@
     <span class="filter-badge" id="activeFilterLabel">Semua (18 Topik)</span>
   </div>
 
+  <!-- Toolbar Mode Fokus 1 Topik -->
+  <div class="focus-toolbar" id="focusToolbar">
+    <button type="button" class="focus-back-btn" id="exitFocusBtn">&larr; Kembali ke Semua Topik</button>
+    <div class="focus-nav-group">
+      <button type="button" class="mini-action" id="prevFocusBtn" style="flex:0 1 auto; padding:6px 12px;">&larr; Topik Sblm</button>
+      <button type="button" class="mini-action" id="nextFocusBtn" style="flex:0 1 auto; padding:6px 12px;">Topik Brkt &rarr;</button>
+    </div>
+  </div>
+
   <!-- 4. Progressive Disclosure Topic Cards -->
   <div id="cardsContainer"></div>
 
@@ -2196,6 +2271,8 @@
   let activeCourse = "all";
   let searchQuery = "";
   let openPanels = {};
+  let focusedTopicId = null;
+  let visibleTopicIds = [];
 
   function getAllModules() {
     return [...customModules, ...baseModulesData];
@@ -2306,7 +2383,53 @@
   if (auth) {
     onAuthStateChanged(auth, user => {
       currentUser = user;
-      updateAuthUI();
+    
+  window.focusSingleTopic = function(id) {
+    focusedTopicId = id;
+    if (!openPanels[id]) {
+      openPanels[id] = "summary";
+    }
+    renderCards();
+    scrollToCardsSection();
+  };
+
+  window.exitFocusMode = function() {
+    focusedTopicId = null;
+    renderCards();
+    scrollToCardsSection();
+  };
+
+  document.getElementById("exitFocusBtn").addEventListener("click", () => {
+    window.exitFocusMode();
+  });
+
+  document.getElementById("prevFocusBtn").addEventListener("click", () => {
+    const idx = visibleTopicIds.indexOf(focusedTopicId);
+    if (idx > 0) {
+      window.focusSingleTopic(visibleTopicIds[idx - 1]);
+    }
+  });
+
+  document.getElementById("nextFocusBtn").addEventListener("click", () => {
+    const idx = visibleTopicIds.indexOf(focusedTopicId);
+    if (idx >= 0 && idx < visibleTopicIds.length - 1) {
+      window.focusSingleTopic(visibleTopicIds[idx + 1]);
+    }
+  });
+
+  cardsContainer.addEventListener("click", e => {
+    if (!document.body.classList.contains("focus-mode")) {
+      const card = e.target.closest(".topic-card");
+      if (!card) return;
+      if (e.target.closest("button, a, iframe, .drawer, .tool-pills, .btn-wa-share, .del-custom-btn")) return;
+      const id = card.id.replace(/^card-/, "");
+      if (id) {
+        window.focusSingleTopic(id);
+      }
+    }
+  });
+
+  updateAuthUI();
       renderCards();
     });
   }
@@ -2671,17 +2794,36 @@
       return matchCourse && matchQ;
     });
 
-    const shortLabel = activeCourse === "all" ? "Semua" : activeCourse.split("(")[0].trim();
-    activeFilterLabel.textContent = `${shortLabel} (${filtered.length})`;
+    visibleTopicIds = filtered.map(m => m.id);
+    if (focusedTopicId && !visibleTopicIds.includes(focusedTopicId)) {
+      focusedTopicId = null;
+    }
 
-    if (filtered.length === 0) {
+    const activeFocusItem = focusedTopicId ? filtered.find(m => m.id === focusedTopicId) : null;
+    const displayList = activeFocusItem ? [activeFocusItem] : filtered;
+
+    document.body.classList.toggle("focus-mode", Boolean(activeFocusItem));
+
+    const shortLabel = activeCourse === "all" ? "Semua" : activeCourse.split("(")[0].trim();
+    if (activeFocusItem) {
+      const idx = visibleTopicIds.indexOf(activeFocusItem.id);
+      activeFilterLabel.textContent = `Fokus Topik (${idx + 1}/${visibleTopicIds.length})`;
+      const prevBtn = document.getElementById("prevFocusBtn");
+      const nextBtn = document.getElementById("nextFocusBtn");
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= visibleTopicIds.length - 1;
+    } else {
+      activeFilterLabel.textContent = `${shortLabel} (${filtered.length})`;
+    }
+
+    if (displayList.length === 0) {
       cardsContainer.innerHTML = "";
       emptyBox.style.display = "block";
       return;
     }
 
     emptyBox.style.display = "none";
-    cardsContainer.innerHTML = filtered.map(item => {
+    cardsContainer.innerHTML = displayList.map(item => {
       const isStudied = studiedIds.includes(item.id);
       const activeTab = openPanels[item.id] || null;
       const canDelete = item.isCustom && (!currentUser || !item.uid || item.uid === currentUser.uid);
