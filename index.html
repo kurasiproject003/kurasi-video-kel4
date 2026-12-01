@@ -836,8 +836,8 @@
     }
     @media (min-width: 768px) {
       .guide-slide-wrap {
-        grid-template-columns: 1.32fr 0.68fr;
-        gap: 18px;
+        grid-template-columns: 1.18fr 0.82fr;
+        gap: 20px;
       }
     }
     .guide-steps {
@@ -880,15 +880,52 @@
       line-height: 1.4;
     }
     .anime-character-card {
-      background: radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.24), transparent 65%), var(--surface-sub);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 4px 2px 0 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-end;
       text-align: center;
-      gap: 8px;
+      gap: 10px;
+      position: relative;
+    }
+    .anime-character-card::before {
+      content: "";
+      position: absolute;
+      inset: 8% 10% 18% 10%;
+      background: radial-gradient(circle at 50% 45%, rgba(99, 102, 241, 0.24), rgba(16, 185, 129, 0.12) 48%, transparent 72%);
+      filter: blur(14px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .mascot-gif-transparent {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 245px;
+      height: auto;
+      max-height: 270px;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      filter: drop-shadow(0 12px 22px rgba(2, 6, 23, 0.34));
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.88) 12%, rgba(0, 0, 0, 1) 24%);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.88) 12%, rgba(0, 0, 0, 1) 24%);
+      transition: transform 0.22s ease;
+    }
+    .mascot-gif-transparent:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    @media (min-width: 768px) {
+      .mascot-gif-transparent {
+        max-width: 285px;
+        max-height: 315px;
+      }
     }
     .anime-svg-stage {
       width: 100%;
@@ -2085,48 +2122,47 @@
         </div>
       </div>
 
-      <!-- Slide 2: Panduan Singkat Menggunakan Web Kurasi + Maskot Anime Jas UNPAM -->
+      <!-- Slide 2: Panduan Singkat Menggunakan Web Kurasi -->
       <div class="carousel-slide slide-subjects">
         <div class="slide-header">
-          <h3>Panduan Menggunakan Web Kurasi (1/2)</h3>
-          <span>Geser untuk tips lanjutan &rarr;</span>
+          <h3>Panduan Eksplorasi Materi (1/2)</h3>
+          <span>Geser untuk tips fitur lanjutan &rarr;</span>
         </div>
         <div class="guide-slide-wrap">
           <div class="guide-steps">
             <div class="guide-step-item">
               <span class="guide-step-num">1</span>
               <div>
-                <div class="guide-step-title">Pilih Matkul Lewat Kolom Cari</div>
-                <div class="guide-step-desc">Ketuk kolom pencarian di atas untuk memilih langsung dari 9 mata kuliah atau ketik kata kunci topik.</div>
+                <div class="guide-step-title">Akses Cepat 9 Mata Kuliah</div>
+                <div class="guide-step-desc">Ketuk kolom pencarian di bagian atas untuk memilih langsung dari daftar 9 mata kuliah atau telusuri topik spesifik berdasarkan kata kunci.</div>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="guide-step-num">2</span>
               <div>
-                <div class="guide-step-title">Putar Video Sambil Baca Ringkasan &amp; Istilah</div>
-                <div class="guide-step-desc">Buka tab <b>Video</b>, lalu pindah ke <b>Ringkasan</b> atau <b>Istilah</b> tanpa memutus pemutaran video.</div>
+                <div class="guide-step-title">Belajar Multitasking Tanpa Jeda</div>
+                <div class="guide-step-desc">Putar <b>Video</b> kurasi, lalu beralih ke tab <b>Ringkasan</b> atau <b>Istilah</b> secara bersamaan—pemutar video tetap aktif di bagian atas layar.</div>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="guide-step-num">3</span>
               <div>
-                <div class="guide-step-title">Tandai Selesai &amp; Bagikan ke Kelas</div>
-                <div class="guide-step-desc">Klik <b>Tandai Selesai</b> untuk memantau progres belajar dan bagikan materi ke WhatsApp kelas.</div>
+                <div class="guide-step-title">Pantau Progres &amp; Kolaborasi Kelas</div>
+                <div class="guide-step-desc">Tandai materi yang telah dikuasai melalui tombol <b>Tandai Selesai</b> dan bagikan tautan pembelajaran langsung ke grup WhatsApp kelas.</div>
               </div>
             </div>
           </div>
 
           <div class="anime-character-card" id="mascotCardSlide2">
-            <div style="font-size:10.5px; font-weight:800; color:var(--accent-text); letter-spacing:0.03em;">MASKOT PANDUAN • KHUSNUL</div>
             <img
               id="mascotKhusnulImg"
-              src="https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600"
-              onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8&sz=w600';"
-              alt="Maskot Khusnul — Teknik Elektro UNPAM"
-              style="width:100%; max-width:168px; aspect-ratio:3/4; object-fit:cover; border-radius:14px; border:1px solid var(--border); cursor:pointer;"
+              class="mascot-gif-transparent"
+              src="./mascot-1.gif"
+              onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600';"
+              alt="Ilustrasi Panduan Portal Kurasi"
             >
-            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk sapaan Khusnul">
-              "Halo, saya Khusnul! Pilih matkul di kolom cari, lalu tonton video sambil cek ringkasan &amp; istilah."
+            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk tips navigasi berikutnya">
+              Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.
             </button>
           </div>
         </div>
@@ -2135,48 +2171,47 @@
       <!-- Slide 3: Panduan Fitur Tambahan & Tugas -->
       <div class="carousel-slide slide-subjects">
         <div class="slide-header">
-          <h3>Tips Fitur &amp; Tugas Kuliah (2/2)</h3>
-          <span>&larr; Geser balik</span>
+          <h3>Manajemen Tugas &amp; Kolaborasi (2/2)</h3>
+          <span>&larr; Geser ke panduan awal</span>
         </div>
         <div class="guide-slide-wrap">
           <div class="guide-steps">
             <div class="guide-step-item">
               <span class="guide-step-num">4</span>
               <div>
-                <div class="guide-step-title">Catat Pengingat Mingguan ke Google Tasks</div>
-                <div class="guide-step-desc">Buka bagian <b>Pengingat &amp; Update Mingguan</b>, pilih matkul &amp; kategori tugas, lalu salin ke Google Tasks.</div>
+                <div class="guide-step-title">Sinkronisasi Agenda ke Google Tasks</div>
+                <div class="guide-step-desc">Buka panel <b>Pengingat &amp; Update Mingguan</b>, pilih label mata kuliah dan kategori tugas, lalu salin format pengingat siap tempel ke Google Tasks.</div>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="guide-step-num">5</span>
               <div>
-                <div class="guide-step-title">Tambah Video Rekomendasi Teman</div>
-                <div class="guide-step-desc">Masuk dengan akun Google lalu klik <b>Tambah Video</b> untuk berbagi tautan YouTube bermanfaat ke portal.</div>
+                <div class="guide-step-title">Kontribusi Referensi Video Kuliah</div>
+                <div class="guide-step-desc">Masuk dengan akun Google dan gunakan fitur <b>Tambah Video</b> untuk menyumbangkan referensi pembelajaran YouTube terkurasi bagi rekan sekelas.</div>
               </div>
             </div>
             <div class="guide-step-item">
               <span class="guide-step-num">6</span>
               <div>
-                <div class="guide-step-title">Isi Uji Responden Saat Selesai Menjelajah</div>
-                <div class="guide-step-desc">Gunakan tombol <b>Uji Responden</b> di bilah bawah untuk menyimpan penilaian keterbacaan antarmuka.</div>
+                <div class="guide-step-title">Evaluasi Pengalaman Pengguna (HCDT)</div>
+                <div class="guide-step-desc">Berikan masukan keterbacaan dan kemudahan navigasi portal melalui tombol <b>Uji Responden</b> pada bilah kontrol bagian bawah.</div>
               </div>
             </div>
           </div>
 
           <div class="anime-character-card" id="mascotCardSlide3">
-            <div style="font-size:10.5px; font-weight:800; color:var(--mint-text); letter-spacing:0.03em;">MASKOT FITUR • STEFANUS</div>
             <img
               id="mascotStefanusImg"
-              src="https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600"
-              onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8&sz=w600';"
-              alt="Maskot Stefanus — Teknik Elektro UNPAM"
-              style="width:100%; max-width:168px; aspect-ratio:3/4; object-fit:cover; border-radius:14px; border:1px solid var(--border); cursor:pointer;"
+              class="mascot-gif-transparent"
+              src="./mascot-2.gif"
+              onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600';"
+              alt="Ilustrasi Manajemen Tugas Portal Kurasi"
             >
-            <button type="button" class="anime-bubble-btn" id="stefanusBubbleBtn" title="Klik untuk sapaan Stefanus">
-              "Halo, saya Stefanus! Simpan pengingat tugas mingguan &amp; bagikan video ke WhatsApp kelas."
+            <button type="button" class="anime-bubble-btn" id="stefanusBubbleBtn" title="Klik untuk tips produktivitas berikutnya">
+              Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.
             </button>
             <button type="button" class="tasks-link-btn" id="guideJumpTopikBtn" style="width:100%; justify-content:center; margin-top:2px;">
-              Lihat Daftar Topik
+              Mulai Jelajahi Topik
             </button>
           </div>
         </div>
@@ -2761,12 +2796,12 @@
     }
   });
 
-  // Interaksi Maskot Slide 2 (Khusnul) & Slide 3 (Stefanus)
+  // Interaksi Panduan Slide 2 & Slide 3 (tanpa subyek orang pertama)
   const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
   const animeBubbleBtn = document.getElementById("animeBubbleBtn");
   const khusnulLines = [
-    '"Halo, saya Khusnul! Pilih matkul di kolom cari, lalu tonton video sambil cek ringkasan & istilah."',
-    '"Tip dari Khusnul: buka Ringkasan atau Istilah saat video memutar agar video tetap aktif."'
+    "Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.",
+    "Tips belajar efektif: buka tab Ringkasan atau Istilah saat video diputar agar pemutar tetap aktif di bagian atas layar."
   ];
   let khusnulIdx = 0;
 
@@ -2781,8 +2816,8 @@
   const mascotStefanusImg = document.getElementById("mascotStefanusImg");
   const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
   const stefanusLines = [
-    '"Halo, saya Stefanus! Simpan pengingat tugas mingguan & bagikan video ke WhatsApp kelas."',
-    '"Tip dari Stefanus: pakai chip matkul dan kategori tugas agar salinan ke Google Tasks makin rapi."'
+    "Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.",
+    "Tips produktivitas: gunakan label mata kuliah dan kategori tugas agar format salinan ke Google Tasks tersusun rapi."
   ];
   let stefanusIdx = 0;
 
@@ -3134,11 +3169,27 @@
     carouselTrack.scrollTo({ left: carouselTrack.clientWidth, behavior: "smooth" });
   });
 
+  function updateCourseDropdownCounts() {
+    const allModules = getAllModules();
+    const countMap = {};
+    allModules.forEach(m => {
+      countMap[m.course] = (countMap[m.course] || 0) + 1;
+    });
+    document.querySelectorAll(".search-dd-item").forEach(btn => {
+      const course = btn.dataset.ddCourse;
+      const badge = btn.querySelector(".search-dd-badge");
+      if (badge && course) {
+        badge.textContent = `${countMap[course] || 0} Topik`;
+      }
+    });
+  }
+
   function updateProgress() {
     const allModules = getAllModules();
     const validIds = new Set(allModules.map(m => m.id));
     const completedCount = studiedIds.filter(id => validIds.has(id)).length;
     progressText.textContent = `${completedCount} / ${allModules.length}`;
+    updateCourseDropdownCounts();
   }
 
   function selectCourse(course, shouldScroll = true) {
