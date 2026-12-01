@@ -769,6 +769,213 @@
       background: var(--accent);
     }
 
+
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 7px);
+      left: 0;
+      right: 0;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-float);
+      padding: 6px;
+      display: none;
+      z-index: 75;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .search-dropdown.open {
+      display: block;
+    }
+    .search-dd-header {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 10px 6px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .search-dd-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .search-dd-item:hover,
+    .search-dd-item.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .search-dd-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mint-text);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 2px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .guide-slide-wrap {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (min-width: 768px) {
+      .guide-slide-wrap {
+        grid-template-columns: 1.32fr 0.68fr;
+        gap: 18px;
+      }
+    }
+    .guide-steps {
+      display: grid;
+      gap: 9px;
+    }
+    .guide-step-item {
+      background: var(--surface-tile);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .guide-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: var(--accent-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .guide-step-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .guide-step-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .anime-character-card {
+      background: radial-gradient(circle at 50% 18%, rgba(99, 102, 241, 0.24), transparent 65%), var(--surface-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .anime-svg-stage {
+      width: 100%;
+      max-width: 190px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+    .anime-svg-stage:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .anime-svg-stage.waving .anime-arm-wave {
+      transform-origin: 72px 118px;
+      animation: unpamWave 0.85s ease-in-out 2;
+    }
+    @keyframes unpamWave {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-22deg); }
+      70% { transform: rotate(10deg); }
+    }
+    .anime-bubble-btn {
+      background: var(--surface-tile);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      line-height: 1.38;
+      cursor: pointer;
+      width: 100%;
+      transition: border-color 0.16s ease;
+    }
+    .anime-bubble-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .persistent-video-bar {
+      display: none;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--coral);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .persistent-video-bar.active {
+      display: block;
+    }
+    .pvb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .pvb-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .pvb-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--coral-text);
+      display: inline-block;
+      margin-bottom: 2px;
+    }
+    .pvb-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pvb-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .pvb-dock-slot {
+      margin-top: 8px;
+    }
+
     /* 2B. Weekly Update & Custom Task -> Google Tasks Card */
     .weekly-toggle-btn {
       background: var(--surface-sub);
@@ -1760,6 +1967,45 @@
       <input type="search" id="searchInput" enterkeyhint="search" placeholder="Cari matkul, topik, istilah...">
       <button type="button" class="clear-btn" id="clearBtn" aria-label="Hapus pencarian">&#10005;</button>
       <button type="button" class="search-submit-btn" id="searchSubmitBtn">Cari</button>
+      <div class="search-dropdown" id="searchCourseDropdown" role="listbox" aria-label="Daftar 9 Mata Kuliah">
+        <div class="search-dd-header">Langsung ke Mata Kuliah (9 Matkul)</div>
+        <button type="button" class="search-dd-item" data-dd-course="Dasar Teknik Elektro">
+          <span>1. Dasar Teknik Elektro</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Kalkulus Dasar">
+          <span>2. Kalkulus Dasar</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Fisika">
+          <span>3. Fisika</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Aljabar Linear">
+          <span>4. Aljabar Linear</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Kimia">
+          <span>5. Kimia</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Pemrograman Dasar">
+          <span>6. Pemrograman Dasar</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Basic English for International Communication (BEIC)">
+          <span>7. Basic English (BEIC)</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Bahasa Indonesia">
+          <span>8. Bahasa Indonesia</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+        <button type="button" class="search-dd-item" data-dd-course="Pendidikan Kewarganegaraan (PKn)">
+          <span>9. Pendidikan Kewarganegaraan (PKn)</span>
+          <span class="search-dd-badge">2 Topik</span>
+        </button>
+      </div>
     </div>
     <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema">
       <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1781,7 +2027,7 @@
               <h1 class="hero-title">Mulai Petualangan Belajarmu!</h1>
               <p class="hero-sub">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis.</p>
               <button type="button" class="swipe-cta" id="goToCoursesBtn">
-                Pilih Mata Kuliah
+                Panduan Web
                 <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="9 18 15 12 9 6"/>
                 </svg>
@@ -1839,156 +2085,125 @@
         </div>
       </div>
 
-      <!-- Slide 2: Mata Kuliah 1 - 6 -->
+      <!-- Slide 2: Panduan Singkat Menggunakan Web Kurasi + Maskot Anime Jas UNPAM -->
       <div class="carousel-slide slide-subjects">
         <div class="slide-header">
-          <h3>Pilih Mata Kuliah (1/2)</h3>
-          <span>Geser lagi &rarr;</span>
+          <h3>Panduan Menggunakan Web Kurasi (1/2)</h3>
+          <span>Geser untuk tips lanjutan &rarr;</span>
         </div>
-        <div class="subject-grid">
-          <button type="button" class="subj-tile active" data-course="all">
-            <span class="subj-icon" style="background: rgba(99,102,241,0.14); color:#818cf8;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Semua Matkul</span>
-              <span class="subj-count">9 Mata Kuliah &bull; 18 Topik</span>
+        <div class="guide-slide-wrap">
+          <div class="guide-steps">
+            <div class="guide-step-item">
+              <span class="guide-step-num">1</span>
+              <div>
+                <div class="guide-step-title">Pilih Matkul Lewat Kolom Cari</div>
+                <div class="guide-step-desc">Ketuk kolom pencarian di atas untuk memilih langsung dari 9 mata kuliah atau ketik kata kunci topik.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Dasar Teknik Elektro">
-            <span class="subj-icon" style="background: rgba(16,185,129,0.14); color:#34d399;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Dasar Teknik Elektro</span>
-              <span class="subj-count">2 Topik Video</span>
+            <div class="guide-step-item">
+              <span class="guide-step-num">2</span>
+              <div>
+                <div class="guide-step-title">Putar Video Sambil Baca Ringkasan &amp; Istilah</div>
+                <div class="guide-step-desc">Buka tab <b>Video</b>, lalu pindah ke <b>Ringkasan</b> atau <b>Istilah</b> tanpa memutus pemutaran video.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Kalkulus Dasar">
-            <span class="subj-icon" style="background: rgba(244,63,94,0.14); color:#fb7185;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M17 3h-2a3 3 0 0 0-3 3v12a3 3 0 0 1-3 3H7"/>
-                <line x1="9" y1="12" x2="15" y2="12"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Kalkulus Dasar</span>
-              <span class="subj-count">2 Topik Video</span>
+            <div class="guide-step-item">
+              <span class="guide-step-num">3</span>
+              <div>
+                <div class="guide-step-title">Tandai Selesai &amp; Bagikan ke Kelas</div>
+                <div class="guide-step-desc">Klik <b>Tandai Selesai</b> untuk memantau progres belajar dan bagikan materi ke WhatsApp kelas.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Fisika">
-            <span class="subj-icon" style="background: rgba(139,92,246,0.16); color:#a78bfa;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="2"/>
-                <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
-                <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Fisika</span>
-              <span class="subj-count">2 Topik Video</span>
-            </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Aljabar Linear">
-            <span class="subj-icon" style="background: rgba(245,158,11,0.15); color:#fbbf24;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2"/>
-                <line x1="9" y1="4" x2="9" y2="20"/>
-                <line x1="15" y1="4" x2="15" y2="20"/>
-                <line x1="3" y1="10" x2="21" y2="10"/>
-                <line x1="3" y1="15" x2="21" y2="15"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Aljabar Linear</span>
-              <span class="subj-count">2 Topik Video</span>
-            </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Kimia">
-            <span class="subj-icon" style="background: rgba(20,184,166,0.15); color:#2dd4bf;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 3h6"/>
-                <path d="M10 3v6.5L5.2 17.6A2 2 0 0 0 6.9 20.6h10.2a2 2 0 0 0 1.7-3L14 9.5V3"/>
-                <line x1="7.5" y1="15" x2="16.5" y2="15"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Kimia</span>
-              <span class="subj-count">2 Topik Video</span>
-            </div>
-          </button>
-        </div>
-        <div class="slide-note">
-          Mode uji coba menampilkan 2 materi terpilih per mata kuliah agar ringkas dan fokus.
+          </div>
+
+          <div class="anime-character-card">
+            <svg class="anime-svg-stage" id="animeMascotSvg" viewBox="0 0 180 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Karakter Anime Mahasiswa Teknik Elektro Jas Almamater UNPAM">
+              <circle cx="90" cy="86" r="62" fill="rgba(99,102,241,0.16)"/>
+              <!-- Rambut belakang gaya anime -->
+              <path d="M54 66C50 38 72 20 94 20C118 20 134 38 130 68L136 96L46 94L54 66Z" fill="#1e293b"/>
+              <!-- Lengan kanan melambai -->
+              <g class="anime-arm-wave">
+                <path d="M124 114L152 88" stroke="#1e3a8a" stroke-width="15" stroke-linecap="round"/>
+                <circle cx="155" cy="85" r="7.5" fill="#fde68a"/>
+              </g>
+              <!-- Jas Almamater UNPAM (Biru Tua / Navy dengan aksen emas) -->
+              <path d="M52 180L56 122C56 112 66 106 78 106H102C114 106 124 112 124 122L128 180H52Z" fill="#172554" stroke="#60a5fa" stroke-width="1.5"/>
+              <!-- Kemeja putih & dasi -->
+              <polygon points="82,107 98,107 90,148" fill="#f8fafc"/>
+              <polygon points="88,113 92,113 94,142 90,152 86,142" fill="#2563eb"/>
+              <!-- Kerah jas & emblem UNPAM di dada kanan -->
+              <path d="M78 107L86 128L74 124Z" fill="#1e3a8a"/>
+              <path d="M102 107L94 128L106 124Z" fill="#1e3a8a"/>
+              <circle cx="107" cy="128" r="5.5" fill="#facc15" stroke="#172554" stroke-width="1"/>
+              <!-- Lengan kiri -->
+              <path d="M56 114L38 144" stroke="#1e3a8a" stroke-width="15" stroke-linecap="round"/>
+              <circle cx="36" cy="147" r="7" fill="#fde68a"/>
+              <!-- Wajah anime -->
+              <path d="M62 56C62 42 74 34 90 34C106 34 118 42 118 56V76C118 91 105 101 90 101C75 101 62 91 62 76V56Z" fill="#fde68a"/>
+              <!-- Telinga -->
+              <ellipse cx="60" cy="70" rx="4.5" ry="7" fill="#fcd34d"/>
+              <ellipse cx="120" cy="70" rx="4.5" ry="7" fill="#fcd34d"/>
+              <!-- Mata anime -->
+              <ellipse cx="76" cy="68" rx="6" ry="7.5" fill="#0f172a"/>
+              <circle cx="74.5" cy="65.5" r="2.3" fill="#ffffff"/>
+              <circle cx="77.5" cy="70.5" r="1.2" fill="#93c5fd"/>
+              <ellipse cx="104" cy="68" rx="6" ry="7.5" fill="#0f172a"/>
+              <circle cx="102.5" cy="65.5" r="2.3" fill="#ffffff"/>
+              <circle cx="105.5" cy="70.5" r="1.2" fill="#93c5fd"/>
+              <!-- Alis & senyum -->
+              <path d="M69 57C72 55 78 55 81 57" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+              <path d="M99 57C102 55 108 55 111 57" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+              <path d="M84 82C87 86 93 86 96 82" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Poni anime -->
+              <path d="M60 62C62 40 76 30 92 30C108 30 120 40 120 62L111 49L102 63L92 47L81 64L71 50L60 62Z" fill="#1e293b"/>
+            </svg>
+            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk sapaan maskot UNPAM">
+              "Halo! Pakai jas almamater UNPAM, siap bantu kamu belajar materi elektro &amp; tugas kuliah!"
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Slide 3: Mata Kuliah 7 - 9 -->
+      <!-- Slide 3: Panduan Fitur Tambahan & Tugas -->
       <div class="carousel-slide slide-subjects">
         <div class="slide-header">
-          <h3>Pilih Mata Kuliah (2/2)</h3>
+          <h3>Tips Fitur &amp; Tugas Kuliah (2/2)</h3>
           <span>&larr; Geser balik</span>
         </div>
-        <div class="subject-grid">
-          <button type="button" class="subj-tile" data-course="Pemrograman Dasar">
-            <span class="subj-icon" style="background: rgba(56,189,248,0.15); color:#38bdf8;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="16 18 22 12 16 6"/>
-                <polyline points="8 6 2 12 8 18"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Pemrograman Dasar</span>
-              <span class="subj-count">2 Topik Video</span>
+        <div class="guide-slide-wrap">
+          <div class="guide-steps">
+            <div class="guide-step-item">
+              <span class="guide-step-num">4</span>
+              <div>
+                <div class="guide-step-title">Catat Pengingat Mingguan ke Google Tasks</div>
+                <div class="guide-step-desc">Buka bagian <b>Pengingat &amp; Update Mingguan</b>, pilih matkul &amp; kategori tugas, lalu salin ke Google Tasks.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Basic English for International Communication (BEIC)">
-            <span class="subj-icon" style="background: rgba(236,72,153,0.15); color:#f472b6;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="9"/>
-                <line x1="3" y1="12" x2="21" y2="12"/>
-                <path d="M12 3a14 14 0 0 1 0 18"/>
-                <path d="M12 3a14 14 0 0 0 0 18"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Basic English (BEIC)</span>
-              <span class="subj-count">2 Topik Video</span>
+            <div class="guide-step-item">
+              <span class="guide-step-num">5</span>
+              <div>
+                <div class="guide-step-title">Tambah Video Rekomendasi Teman</div>
+                <div class="guide-step-desc">Masuk dengan akun Google lalu klik <b>Tambah Video</b> untuk berbagi tautan YouTube bermanfaat ke portal.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Bahasa Indonesia">
-            <span class="subj-icon" style="background: rgba(251,113,133,0.15); color:#fb7185;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 20h9"/>
-                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Bahasa Indonesia</span>
-              <span class="subj-count">2 Topik Video</span>
+            <div class="guide-step-item">
+              <span class="guide-step-num">6</span>
+              <div>
+                <div class="guide-step-title">Isi Uji Responden Saat Selesai Menjelajah</div>
+                <div class="guide-step-desc">Gunakan tombol <b>Uji Responden</b> di bilah bawah untuk menyimpan penilaian keterbacaan antarmuka.</div>
+              </div>
             </div>
-          </button>
-          <button type="button" class="subj-tile" data-course="Pendidikan Kewarganegaraan (PKn)">
-            <span class="subj-icon" style="background: rgba(251,191,36,0.15); color:#fbbf24;">
-              <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3l8 4v5c0 5-3.5 8.5-8 9.5-4.5-1-8-4.5-8-9.5V7l8-4z"/>
-              </svg>
-            </span>
-            <div class="subj-info">
-              <span class="subj-name">Pendidikan Kewarganegaraan</span>
-              <span class="subj-count">2 Topik Video</span>
+          </div>
+
+          <div class="anime-character-card">
+            <div style="font-size:12px; font-weight:800; color:var(--accent-text);">Maskot Elektro UNPAM</div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">
+              Fokus per topik, simpan progres belajar, dan kelola tugas kelas pekerja tanpa ribet.
             </div>
-          </button>
-        </div>
-        <div class="slide-note">
-          Ingin menambah video rekomendasimu sendiri? Gunakan tombol <b>Tambah Video</b> di bagian atas.
+            <button type="button" class="tasks-link-btn" id="guideJumpTopikBtn" style="width:100%; justify-content:center; margin-top:4px;">
+              Lihat Daftar Topik
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2006,9 +2221,12 @@
     <div class="weekly-top">
       <h3>
         <svg class="ic-tool" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="13" r="8"/>
-          <polyline points="12 9 12 13 15 15"/>
-          <path d="M5 3L2 6M22 6l-3-3"/>
+          <rect x="3" y="4" width="18" height="18" rx="4"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <rect x="7" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
+          <rect x="12" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
         </svg>
         Pengingat &amp; Update Mingguan
       </h3>
@@ -2090,6 +2308,24 @@
     <div class="focus-nav-group">
       <button type="button" class="mini-action" id="prevFocusBtn" style="flex:0 1 auto; padding:6px 12px;">&larr; Topik Sblm</button>
       <button type="button" class="mini-action" id="nextFocusBtn" style="flex:0 1 auto; padding:6px 12px;">Topik Brkt &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Pemutar Video Aktif Persisten (tetap berjalan saat membuka Ringkasan / Istilah) -->
+  <div class="persistent-video-bar" id="persistentVideoBar" aria-live="polite">
+    <div class="pvb-header">
+      <div class="pvb-title-wrap">
+        <span class="pvb-badge">VIDEO KURASI SEDANG DIPUTAR • TETAP AKTIF SAAT BACA ISTILAH / RINGKASAN</span>
+        <div class="pvb-title" id="pvbTitle">-</div>
+      </div>
+      <div class="pvb-actions">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="ext-yt-link" id="pvbYtLink">YouTube</a>
+        <button type="button" class="mini-action" id="pvbDockBtn" style="flex:0 1 auto; padding:5px 9px; font-size:11px;">Pindah ke Kartu</button>
+        <button type="button" class="mini-action" id="pvbCloseBtn" style="flex:0 1 auto; padding:5px 9px; font-size:11px;">Tutup</button>
+      </div>
+    </div>
+    <div class="video-box">
+      <div class="video-aspect" id="pvbVideoSlot"></div>
     </div>
   </div>
 
@@ -2502,6 +2738,84 @@
     }
   }, true);
 
+
+  // Dropdown 9 Mata Kuliah di Menu Pencarian
+  const searchCourseDropdown = document.getElementById("searchCourseDropdown");
+  const searchBoxEl = document.querySelector(".search-box");
+
+  function openSearchDropdown() {
+    if (searchCourseDropdown) {
+      searchCourseDropdown.classList.add("open");
+    }
+  }
+
+  function closeSearchDropdown() {
+    if (searchCourseDropdown) {
+      searchCourseDropdown.classList.remove("open");
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("focus", () => {
+      if (!searchInput.value.trim()) {
+        openSearchDropdown();
+      }
+    });
+    searchInput.addEventListener("input", () => {
+      if (!searchInput.value.trim()) {
+        openSearchDropdown();
+      } else {
+        closeSearchDropdown();
+      }
+    });
+  }
+
+  document.querySelectorAll(".search-dd-item").forEach(itemBtn => {
+    itemBtn.addEventListener("click", () => {
+      const chosenCourse = itemBtn.dataset.ddCourse;
+      if (!chosenCourse) return;
+      document.querySelectorAll(".search-dd-item").forEach(b => b.classList.toggle("active", b === itemBtn));
+      closeSearchDropdown();
+      selectCourse(chosenCourse, true);
+    });
+  });
+
+  document.addEventListener("click", e => {
+    if (searchBoxEl && !searchBoxEl.contains(e.target)) {
+      closeSearchDropdown();
+    }
+  });
+
+  // Interaksi Karakter Anime Jas UNPAM
+  const animeMascotSvg = document.getElementById("animeMascotSvg");
+  const animeBubbleBtn = document.getElementById("animeBubbleBtn");
+  const animeLines = [
+    '"Halo! Pakai jas almamater UNPAM, siap bantu kamu belajar materi elektro & tugas kuliah!"',
+    '"Tip kelas pekerja: putar video, lalu buka tab Istilah—videonya tetap jalan tanpa ngulang dari awal!"',
+    '"Butuh rangkuman cepat? Klik Ringkasan untuk baca inti materi dalam satu paragraf padat."'
+  ];
+  let animeLineIdx = 0;
+
+  function triggerAnimeGreeting() {
+    animeLineIdx = (animeLineIdx + 1) % animeLines.length;
+    if (animeBubbleBtn) {
+      animeBubbleBtn.textContent = animeLines[animeLineIdx];
+    }
+    if (animeMascotSvg) {
+      animeMascotSvg.classList.remove("waving");
+      void animeMascotSvg.offsetWidth;
+      animeMascotSvg.classList.add("waving");
+    }
+  }
+
+  if (animeMascotSvg) animeMascotSvg.addEventListener("click", triggerAnimeGreeting);
+  if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", triggerAnimeGreeting);
+
+  const guideJumpTopikBtn = document.getElementById("guideJumpTopikBtn");
+  if (guideJumpTopikBtn) {
+    guideJumpTopikBtn.addEventListener("click", () => scrollToCardsSection());
+  }
+
   updateAuthUI();
       renderCards();
     });
@@ -2870,6 +3184,135 @@
     return aliases.some(alias => alias.startsWith(q) || (q.length >= 3 && (alias.includes(q) || q.includes(alias))));
   }
 
+  let activeVideoModuleId = null;
+  let videoDockedInCard = false;
+
+  const pvbEl = document.getElementById("persistentVideoBar");
+  const pvbTitleEl = document.getElementById("pvbTitle");
+  const pvbYtLinkEl = document.getElementById("pvbYtLink");
+  const pvbVideoSlotEl = document.getElementById("pvbVideoSlot");
+  const pvbDockBtn = document.getElementById("pvbDockBtn");
+  const pvbCloseBtn = document.getElementById("pvbCloseBtn");
+
+  function ensureVideoIframe(ytId, title) {
+    let iframe = pvbVideoSlotEl.querySelector("iframe");
+    const targetSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
+    if (!iframe || iframe.dataset.ytId !== ytId) {
+      pvbVideoSlotEl.innerHTML = `<iframe data-yt-id="${ytId}" src="${targetSrc}" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      iframe = pvbVideoSlotEl.querySelector("iframe");
+    }
+    return iframe;
+  }
+
+  function placeVideoPlayer(item) {
+    if (!item || !item.ytId) {
+      pvbEl.classList.remove("active");
+      pvbVideoSlotEl.innerHTML = "";
+      return;
+    }
+    const iframe = ensureVideoIframe(item.ytId, item.title);
+    pvbTitleEl.textContent = `${item.course} • ${item.title}`;
+    pvbYtLinkEl.href = `https://www.youtube.com/watch?v=${item.ytId}`;
+
+    const cardSlot = videoDockedInCard ? document.getElementById(`card-video-slot-${item.id}`) : null;
+    if (cardSlot) {
+      pvbEl.classList.remove("active");
+      if (iframe.parentElement !== cardSlot) {
+        cardSlot.innerHTML = "";
+        cardSlot.appendChild(iframe);
+      }
+      pvbDockBtn.textContent = "Sematan Atas";
+    } else {
+      pvbEl.classList.add("active");
+      if (iframe.parentElement !== pvbVideoSlotEl) {
+        pvbVideoSlotEl.innerHTML = "";
+        pvbVideoSlotEl.appendChild(iframe);
+      }
+      pvbDockBtn.textContent = "Pindah ke Kartu";
+    }
+  }
+
+  pvbDockBtn.addEventListener("click", () => {
+    videoDockedInCard = !videoDockedInCard;
+    if (activeVideoModuleId) {
+      openPanels[activeVideoModuleId] = videoDockedInCard ? "video" : (openPanels[activeVideoModuleId] || "terms");
+    }
+    renderCards();
+  });
+
+  pvbCloseBtn.addEventListener("click", () => {
+    activeVideoModuleId = null;
+    videoDockedInCard = false;
+    pvbEl.classList.remove("active");
+    pvbVideoSlotEl.innerHTML = "";
+    renderCards();
+  });
+
+  function formatSingleParagraphSummary(item) {
+    const cleanSummary = (item.summary || "")
+      .replace(/\s*\n+\s*/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    const firstTerm = (item.glossary && item.glossary[0]) ? item.glossary[0].term : "";
+    if (!firstTerm || cleanSummary.toLowerCase().includes(firstTerm.toLowerCase())) {
+      return cleanSummary;
+    }
+    return `${cleanSummary} Pemahaman konsep ini diperkuat melalui penguasaan istilah kunci seperti ${firstTerm} agar penerapan rumus dan analisis kasus lebih tepat.`;
+  }
+
+  function getEnrichedGlossary(item) {
+    const list = Array.isArray(item.glossary) ? [...item.glossary] : [];
+    const courseDefaults = {
+      "Dasar Teknik Elektro": [
+        { term: "Tegangan (Volt)", def: "Beda potensial listrik antar dua titik yang mendorong pergerakan muatan dalam rangkaian." },
+        { term: "Arus Listrik (Ampere)", def: "Laju aliran muatan listrik per satuan waktu melalui penampang penghantar." }
+      ],
+      "Kalkulus Dasar": [
+        { term: "Limit Fungsi", def: "Nilai pendekatan suatu fungsi saat variabel bebas mendekati titik tertentu dari arah kiri maupun kanan." },
+        { term: "Laju Perubahan", def: "Ukuran seberapa cepat nilai suatu fungsi berubah relatif terhadap perubahan variabel masukannya." }
+      ],
+      "Fisika": [
+        { term: "Besaran Vektor", def: "Besaran fisis yang memiliki nilai (magnitudo) sekaligus arah dalam ruang." },
+        { term: "Medan Listrik", def: "Wilayah di sekitar muatan listrik yang memberikan gaya elektrostatis pada muatan uji." }
+      ],
+      "Aljabar Linear": [
+        { term: "Matriks", def: "Susunan bilangan atau simbol berbentuk baris dan kolom untuk memodelkan transformasi dan sistem persamaan." },
+        { term: "Sistem Persamaan Linear (SPL)", def: "Kumpulan persamaan linear yang diselesaikan secara simultan untuk menentukan nilai variabel." }
+      ],
+      "Kimia": [
+        { term: "Reaksi Redoks", def: "Proses kimia yang melibatkan pelepasan elektron (oksidasi) dan penerimaan elektron (reduksi)." },
+        { term: "Sel Elektrokimia", def: "Perangkat yang mengaitkan reaksi kimia dengan energi listrik, seperti pada baterai atau sel volta." }
+      ],
+      "Pemrograman Dasar": [
+        { term: "Algoritma", def: "Urutan langkah logis dan terstruktur untuk menyelesaikan masalah komputasi." },
+        { term: "Variabel & Tipe Data", def: "wadah penyimpanan nilai di memori program beserta jenis data yang dikelolanya." }
+      ],
+      "Basic English for International Communication (BEIC)": [
+        { term: "Academic Vocabulary", def: "Kosakata formal dan teknis yang digunakan dalam komunikasi ilmiah maupun presentasi profesional." },
+        { term: "Clarity & Coherence", def: "Kejelasan struktur kalimat dan keterkaitan antaride agar pesan mudah dipahami audiens global." }
+      ],
+      "Bahasa Indonesia": [
+        { term: "EYD V", def: "Pedoman resmi tata bahasa, ejaan, tanda baca, dan penulisan istilah dalam bahasa Indonesia baku." },
+        { term: "Kalimat Efektif", def: "Kalimat yang menyampaikan gagasan secara tepat, hemat kata, logis, dan sesuai kaidah." }
+      ],
+      "Pendidikan Kewarganegaraan (PKn)": [
+        { term: "Konstitusi", def: "Hukum dasar tertulis maupun tidak tertulis yang menjadi landasan penyelenggaraan negara dan hak warga." },
+        { term: "Identitas Nasional", def: "Karakter pembeda dan nilai bersama yang memperkuat persatuan bangsa di tengah arus globalisasi." }
+      ]
+    };
+
+    const existingNames = new Set(list.map(g => (g.term || "").toLowerCase()));
+    const extras = courseDefaults[item.course] || [];
+    for (const ex of extras) {
+      if (list.length >= 3) break;
+      if (!existingNames.has(ex.term.toLowerCase())) {
+        list.push(ex);
+        existingNames.add(ex.term.toLowerCase());
+      }
+    }
+    return list;
+  }
+
   function renderCards() {
     const allModules = getAllModules();
     const q = searchQuery.trim().toLowerCase();
@@ -2918,7 +3361,10 @@
     cardsContainer.innerHTML = displayList.map(item => {
       const isStudied = studiedIds.includes(item.id);
       const activeTab = openPanels[item.id] || null;
+      const isPlayingThis = activeVideoModuleId === item.id;
       const canDelete = item.isCustom && (!currentUser || !item.uid || item.uid === currentUser.uid);
+      const oneParaSummary = formatSingleParagraphSummary(item);
+      const enrichedGlossary = getEnrichedGlossary(item);
 
       return `
         <article class="topic-card ${isStudied ? "studied" : ""}" id="card-${item.id}">
@@ -2935,8 +3381,8 @@
           </div>
 
           <div class="tool-pills">
-            <button type="button" class="tool-btn btn-video ${activeTab === "video" ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'video')">
-              ${SVG_ICONS.play} Video
+            <button type="button" class="tool-btn btn-video ${(activeTab === "video" || isPlayingThis) ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'video')">
+              ${SVG_ICONS.play} ${isPlayingThis ? "Video Aktif" : "Video"}
             </button>
             <button type="button" class="tool-btn btn-summary ${activeTab === "summary" ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'summary')">
               ${SVG_ICONS.summary} Ringkasan
@@ -2957,17 +3403,15 @@
                 <span>Pemutar YouTube</span>
                 <a href="https://www.youtube.com/watch?v=${item.ytId}" target="_blank" rel="noopener noreferrer" class="ext-yt-link">${SVG_ICONS.external} Buka di YouTube</a>
               </div>
-              <div class="video-aspect">
-                ${activeTab === "video" ? `<iframe src="https://www.youtube-nocookie.com/embed/${item.ytId}?autoplay=1&rel=0" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : ""}
-              </div>
+              <div class="video-aspect" id="card-video-slot-${item.id}"></div>
             </div>
           </div>
 
-          <!-- Drawer 2: Ringkasan Konsep -->
+          <!-- Drawer 2: Ringkasan Konsep (1 Paragraf) -->
           <div class="drawer ${activeTab === "summary" ? "open" : ""}">
             <div class="summary-panel">
               <div class="cpmk-badge">${item.cpmk}</div>
-              <p class="summary-body">${item.summary}</p>
+              <p class="summary-body">${oneParaSummary}</p>
               <div class="drawer-footer-btns">
                 <button type="button" class="mini-action" onclick="copySummary('${item.id}')">${SVG_ICONS.copy} Salin</button>
                 <button type="button" class="mini-action ${isStudied ? "done-active" : ""}" onclick="toggleStudied('${item.id}')">
@@ -2977,10 +3421,10 @@
             </div>
           </div>
 
-          <!-- Drawer 3: Glosarium Istilah -->
+          <!-- Drawer 3: Glosarium Istilah Diperlengkap -->
           <div class="drawer ${activeTab === "terms" ? "open" : ""}">
             <div class="terms-panel">
-              ${(item.glossary || []).map(g => `
+              ${enrichedGlossary.map(g => `
                 <div class="term-row">
                   <strong>${g.term}</strong>
                   <span>${g.def}</span>
@@ -2991,18 +3435,33 @@
         </article>
       `;
     }).join("");
+
+    const playingItem = activeVideoModuleId ? allModules.find(m => m.id === activeVideoModuleId) : null;
+    placeVideoPlayer(playingItem);
   }
 
   window.toggleDrawer = function(id, tabName) {
+    const item = getAllModules().find(m => m.id === id);
+    if (tabName === "video") {
+      if (activeVideoModuleId === id && openPanels[id] === "video") {
+        openPanels[id] = null;
+        videoDockedInCard = false;
+      } else {
+        activeVideoModuleId = id;
+        videoDockedInCard = true;
+        openPanels[id] = "video";
+      }
+      renderCards();
+      return;
+    }
+
     if (openPanels[id] === tabName) {
       openPanels[id] = null;
     } else {
-      if (tabName === "video") {
-        Object.keys(openPanels).forEach(k => {
-          if (openPanels[k] === "video") openPanels[k] = null;
-        });
-      }
       openPanels[id] = tabName;
+      if (activeVideoModuleId === id && item) {
+        videoDockedInCard = false;
+      }
     }
     renderCards();
   };
