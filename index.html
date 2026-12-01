@@ -770,6 +770,37 @@
     }
 
     /* 2B. Weekly Update & Custom Task -> Google Tasks Card */
+    .weekly-toggle-btn {
+      background: var(--surface-sub);
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+    .weekly-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .weekly-toggle-btn svg {
+      transition: transform 0.22s ease;
+    }
+    .weekly-card.collapsed .weekly-toggle-btn svg {
+      transform: rotate(-90deg);
+    }
+    .weekly-card.collapsed .weekly-body {
+      display: none;
+    }
+    .weekly-card.collapsed .weekly-top {
+      margin-bottom: 0;
+    }
+
     .weekly-card {
       background: var(--surface-card);
       border: 1px solid var(--border);
@@ -1971,7 +2002,7 @@
   </section>
 
   <!-- 2B. Pengingat & Update Mingguan (Custom Task -> Google Tasks) -->
-  <section class="weekly-card">
+  <section class="weekly-card collapsed" id="weeklyCard">
     <div class="weekly-top">
       <h3>
         <svg class="ic-tool" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1981,7 +2012,14 @@
         </svg>
         Pengingat &amp; Update Mingguan
       </h3>
+      <button type="button" class="weekly-toggle-btn" id="weeklyToggleBtn" aria-expanded="false">
+        <span id="weeklyToggleLabel">Buka</span>
+        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
     </div>
+    <div class="weekly-body">
     <p class="weekly-desc">
       Dirancang untuk mahasiswa kelas pekerja agar jadwal tontonan video kurasi dan tugas kuliah mingguan tidak terlewat.
     </p>
@@ -2036,6 +2074,7 @@
         </svg>
         Salin Teks Tugas
       </button>
+    </div>
     </div>
   </section>
 
@@ -2096,7 +2135,7 @@
     </select>
 
     <label for="vidWeek">Pekan / Topik</label>
-    <input type="text" id="vidWeek" placeholder="Contoh: Pekan 3 atau Rekomendasi Teman">
+    <input type="text" id="vidWeek" placeholder="Contoh: Materi 3 atau Rekomendasi Teman">
 
     <label for="vidTitle">Judul Video / Topik</label>
     <input type="text" id="vidTitle" placeholder="Contoh: 03. Rangkaian Seri-Paralel Resistor">
@@ -2429,6 +2468,40 @@
     }
   });
 
+
+  // Konfirmasi keamanan sebelum menghapus grup / video agar tidak terhapus tidak sengaja
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button, a, [role='button']");
+    if (!btn) return;
+    if (btn.dataset.confirmedDelete === "1") {
+      delete btn.dataset.confirmedDelete;
+      return;
+    }
+    const text = (btn.textContent || "").trim().toLowerCase();
+    const aria = (btn.getAttribute("aria-label") || btn.title || "").toLowerCase();
+    const cls = (btn.className || "").toString().toLowerCase();
+
+    const isGroupContext = Boolean(btn.closest("[id*='group'], [class*='group'], [id*='grup'], [class*='grup']"));
+    const isDeleteBtn =
+      cls.includes("del-custom-btn") ||
+      text === "hapus" ||
+      text === "hapus grup" ||
+      text === "hapus group" ||
+      aria.includes("hapus");
+
+    if (isDeleteBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const promptMsg = isGroupContext
+        ? "Yakin menghapus group ini? Data tugas di dalamnya akan ikut terhapus."
+        : "Yakin ingin menghapus item ini?";
+      if (window.confirm(promptMsg)) {
+        btn.dataset.confirmedDelete = "1";
+        btn.click();
+      }
+    }
+  }, true);
+
   updateAuthUI();
       renderCards();
     });
@@ -2591,6 +2664,25 @@
   };
 
   // Weekly Tasks Persistence & Custom Task -> Google Tasks
+  const weeklyCardEl = document.getElementById("weeklyCard");
+  const weeklyToggleBtn = document.getElementById("weeklyToggleBtn");
+  const weeklyToggleLabel = document.getElementById("weeklyToggleLabel");
+
+  function setWeeklyCollapsed(collapsed) {
+    weeklyCardEl.classList.toggle("collapsed", collapsed);
+    weeklyToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+    weeklyToggleLabel.textContent = collapsed ? "Buka" : "Sembunyikan";
+    localStorage.setItem("hcdt_weekly_collapsed", collapsed ? "1" : "0");
+  }
+
+  const savedWeeklyCollapsed = localStorage.getItem("hcdt_weekly_collapsed");
+  setWeeklyCollapsed(savedWeeklyCollapsed === null ? true : savedWeeklyCollapsed === "1");
+
+  weeklyToggleBtn.addEventListener("click", () => {
+    const isCurrentlyCollapsed = weeklyCardEl.classList.contains("collapsed");
+    setWeeklyCollapsed(!isCurrentlyCollapsed);
+  });
+
   const customTaskCourseEl = document.getElementById("customTaskCourse");
   const customTaskNoteEl = document.getElementById("customTaskNote");
 
@@ -2832,7 +2924,7 @@
         <article class="topic-card ${isStudied ? "studied" : ""}" id="card-${item.id}">
           <div class="card-meta">
             <span class="course-pill">${item.course}</span>
-            <span class="week-label">${item.week}${isStudied ? ` <span class="week-done-tag">&bull; Selesai</span>` : ""}</span>
+            <span class="week-label">${(item.week || "").replace(/^Pekan\b/i, "Materi")}${isStudied ? ` <span class="week-done-tag">&bull; Selesai</span>` : ""}</span>
           </div>
 
           <h3 class="topic-title">${item.title}</h3>
