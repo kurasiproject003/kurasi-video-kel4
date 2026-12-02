@@ -348,6 +348,7 @@ svg.ic-lg {
   flex: 0 0 100%;
   width: 100%;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   border-radius: var(--radius-xl);
   padding: 20px;
   position: relative;
@@ -1338,11 +1339,55 @@ body.focus-mode .focus-toolbar { display: flex; }
   border: 1px solid rgba(99, 102, 241, 0.25);
 }
 
-
 /* Slide 4: Tanya Jawab AI */
 .slide-qa {
   gap: 10px;
-  touch-action: pan-y;
+}
+
+.slide-qa,
+.slide-qa * {
+  touch-action: pan-y pinch-zoom;
+}
+
+.qa-header-nav {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qa-nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.qa-nav-btn {
+  background: var(--surface-tile);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.qa-nav-btn:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.qa-nav-btn:active {
+  transform: scale(0.96);
+}
+
+.qa-nav-ghost {
+  background: transparent;
+  color: var(--text-muted);
 }
 
 .qa-controls-row {
@@ -1549,4 +1594,3 @@ body.focus-mode .focus-toolbar { display: flex; }
   border-color: var(--accent);
   color: var(--accent-text);
 }
-
