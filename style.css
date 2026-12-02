@@ -1594,3 +1594,54 @@ body.focus-mode .focus-toolbar { display: flex; }
   border-color: var(--accent);
   color: var(--accent-text);
 }
+/* === TAMBAHAN HILANGKAN FRAME GEDUNG & GRADASI HERO === */
+#heroSlide,
+.slide-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+img[src*="UNPAM_logo1"] {
+  position: absolute;
+  top: 50%;
+  left: 55%;
+  right: auto;
+  width: 420px;
+  max-width: 85%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-bottom-split,
+.building-side,
+.building-side.left,
+.building-side.right {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+.building-side img,
+.building-side.left img,
+.building-side.right img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  -webkit-mask-image:
+    linear-gradient(to bottom, rgba(0,0,0,1) 52%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0) 100%),
+    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, rgba(0,0,0,1) 52%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0) 100%),
+    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
+  mask-composite: intersect;
+}
