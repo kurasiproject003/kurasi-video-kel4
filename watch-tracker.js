@@ -527,6 +527,10 @@
     const clearBtn = document.getElementById("clearWatchHistoryBtn");
     if (clearBtn) {
       clearBtn.addEventListener("click", () => {
+        const confirmed = window.confirm(
+          "Yakin menghapus riwayat tontonan? Tindakan ini akan menghapus seluruh riwayat tontonan saat ini!"
+        );
+        if (!confirmed) return;
         window.WatchTracker.clearHistory();
       });
     }
@@ -568,4 +572,5 @@
     renderHistorySummaryPanel
   };
 })();
+
 
