@@ -659,7 +659,7 @@ body.light-mode .slide-hero {
 .building-side {
   display: flex;
   align-items: flex-end;
-  height: 106px;
+  height: 132px;
   margin-bottom: -14px;
   overflow: hidden;
   border-radius: 0;
@@ -681,14 +681,16 @@ body.light-mode .slide-hero {
   width: 100%;
   height: 100%;
   max-width: 100%;
-  max-height: 106px;
+  max-height: 132px;
   object-fit: contain;
   object-position: center bottom;
-  opacity: 0.62;
+  transform: scale(1.16);
+  transform-origin: center bottom;
+  opacity: 0.76;
   background: transparent;
   border: none;
   box-shadow: none;
-  filter: saturate(0.9) contrast(1.03);
+  filter: saturate(0.94) contrast(1.04);
 }
 
 .slide-header {
@@ -1334,8 +1336,8 @@ body.focus-mode .focus-toolbar { display: flex; }
   .credit-box .title { font-size: 0.85rem; margin-bottom: 4px; }
   .credit-box .members { font-size: 0.78rem; line-height: 1.45; }
   .credit-box .prodi { font-size: 0.8rem; margin-top: 4px; }
-  .building-side { height: 152px; margin-bottom: -20px; }
-  .building-side img { max-width: 380px; max-height: 152px; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; opacity: 0.62; filter: saturate(0.9) contrast(1.03); }
+  .building-side { height: 184px; margin-bottom: -20px; }
+  .building-side img { max-width: 440px; max-height: 184px; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.18); transform-origin: center bottom; opacity: 0.76; filter: saturate(0.94) contrast(1.04); }
   #cardsContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
   .topic-card { margin-bottom: 0; height: 100%; }
 }
@@ -1573,5 +1575,37 @@ body.focus-mode .focus-toolbar { display: flex; }
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
+}
+
+.qa-slide-footer {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.qa-back-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-tile);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.qa-back-slide-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.qa-back-slide-btn:active {
+  transform: scale(0.97);
 }
 

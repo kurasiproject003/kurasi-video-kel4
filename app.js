@@ -184,7 +184,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
   if (auth) {
     onAuthStateChanged(auth, user => {
       currentUser = user;
-      updateAuthUI();
+    
+  updateAuthUI();
     });
   }
 
@@ -502,16 +503,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
   const carouselTrack = document.getElementById("carouselTrack");
   const dotBtns = document.querySelectorAll(".dot-btn");
 
-  function goToCarouselSlide(targetIndex) {
-    if (!carouselTrack) return;
-    const maxIdx = Math.max(0, dotBtns.length - 1);
-    const clampedIdx = Math.max(0, Math.min(maxIdx, targetIndex));
-    carouselTrack.scrollTo({
-      left: clampedIdx * carouselTrack.clientWidth,
-      behavior: "smooth"
-    });
-  }
-
   carouselTrack.addEventListener("scroll", () => {
     const idx = Math.round(carouselTrack.scrollLeft / carouselTrack.clientWidth);
     dotBtns.forEach((d, i) => d.classList.toggle("active", i === idx));
@@ -520,12 +511,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
   dotBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.slide);
-      goToCarouselSlide(idx);
+      carouselTrack.scrollTo({ left: idx * carouselTrack.clientWidth, behavior: "smooth" });
     });
   });
 
   document.getElementById("goToCoursesBtn").addEventListener("click", () => {
-    goToCarouselSlide(1);
+    carouselTrack.scrollTo({ left: carouselTrack.clientWidth, behavior: "smooth" });
   });
 
   function updateCourseDropdownCounts() {
@@ -681,7 +672,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
       ],
       "Pemrograman Dasar": [
         { term: "Algoritma", def: "Urutan langkah logis dan terstruktur untuk menyelesaikan masalah komputasi." },
-        { term: "Variabel & Tipe Data", def: "Wadah penyimpanan nilai di memori program beserta jenis data yang dikelolanya." }
+        { term: "Variabel & Tipe Data", def: "wadah penyimpanan nilai di memori program beserta jenis data yang dikelolanya." }
       ],
       "Basic English for International Communication (BEIC)": [
         { term: "Academic Vocabulary", def: "Kosakata formal dan teknis yang digunakan dalam komunikasi ilmiah maupun presentasi profesional." },
@@ -995,7 +986,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
   });
 
-  window.focusSingleTopic = function(id) {
+window.focusSingleTopic = function(id) {
     focusedTopicId = id;
     if (!openPanels[id]) {
       openPanels[id] = "summary";
@@ -1040,6 +1031,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     }
   });
 
+
   // Konfirmasi keamanan sebelum menghapus grup / video agar tidak terhapus tidak sengaja
   document.addEventListener("click", function(e) {
     const btn = e.target.closest("button, a, [role='button']");
@@ -1072,6 +1064,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
       }
     }
   }, true);
+
 
   // Dropdown 9 Mata Kuliah di Menu Pencarian
   const searchCourseDropdown = document.getElementById("searchCourseDropdown");
@@ -1120,7 +1113,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     }
   });
 
-  // Interaksi Panduan Slide 2 & Slide 3
+  // Interaksi Panduan Slide 2 & Slide 3 (tanpa subyek orang pertama)
   const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
   const animeBubbleBtn = document.getElementById("animeBubbleBtn");
   const khusnulLines = [
@@ -1158,20 +1151,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     guideJumpTopikBtn.addEventListener("click", () => scrollToCardsSection());
   }
 
-  // Navigasi tombol biru ke Slide 4 (Tanya Jawab AI) & tombol kembali
+
+  // Navigasi tombol biru ke Slide 4 (Tanya Jawab AI)
   const goToQaSlideBtn = document.getElementById("goToQaSlideBtn");
-  if (goToQaSlideBtn) {
-    goToQaSlideBtn.addEventListener("click", () => goToCarouselSlide(3));
+  if (goToQaSlideBtn && carouselTrack) {
+    goToQaSlideBtn.addEventListener("click", () => {
+      carouselTrack.scrollTo({ left: 3 * carouselTrack.clientWidth, behavior: "smooth" });
+    });
   }
 
-  const qaBackPrevBtn = document.getElementById("qaBackPrevBtn");
-  if (qaBackPrevBtn) {
-    qaBackPrevBtn.addEventListener("click", () => goToCarouselSlide(2));
-  }
-
-  const qaBackHeroBtn = document.getElementById("qaBackHeroBtn");
-  if (qaBackHeroBtn) {
-    qaBackHeroBtn.addEventListener("click", () => goToCarouselSlide(0));
+  // Tombol kembali dari Slide 4 (Tanya Jawab AI) ke Slide 1 (Beranda)
+  const qaBackSlideBtn = document.getElementById("qaBackSlideBtn");
+  if (qaBackSlideBtn && carouselTrack) {
+    qaBackSlideBtn.addEventListener("click", () => {
+      carouselTrack.scrollTo({ left: 0, behavior: "smooth" });
+    });
   }
 
   // Filter kategori mata kuliah di beranda
@@ -1334,6 +1328,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     });
   });
 
+
   updateAuthUI();
   updateProgress();
   renderCards();
+
+
+
