@@ -37,6 +37,7 @@ let activeGroupTasks = [];
 let unsubGroups = null;
 let unsubTasks = null;
 let isInitialTaskLoad = true;
+let isGroupUiInjected = false;
 
 function notifyToast(msg) {
   const toastEl = document.getElementById("toast");
@@ -57,10 +58,13 @@ function generateGroupCode() {
 }
 
 function injectGroupUI() {
+  if (isGroupUiInjected || document.getElementById("groupBar")) return;
   const appShell = document.querySelector(".app-shell");
   const authBar = document.querySelector(".auth-bar");
   const weeklyCard = document.querySelector(".weekly-card");
   if (!appShell || !authBar) return;
+
+  isGroupUiInjected = true;
 
   // 1. Bar Status Grup di bawah Auth Bar
   const groupBar = document.createElement("div");
@@ -204,6 +208,7 @@ function updateGroupHeaderUI() {
   const roleBadge = document.getElementById("activeGroupRoleBadge");
   const adminBtn = document.getElementById("openAdminTaskModalBtn");
   const panel = document.getElementById("classTasksPanel");
+  if (!nameLabel || !subLabel || !roleBadge || !adminBtn || !panel) return;
 
   if (!currentUser) {
     nameLabel.innerHTML = "&#128101; Grup Kelas: Mode Tamu";
@@ -224,9 +229,10 @@ function updateGroupHeaderUI() {
     return;
   }
 
+  const membersCount = Array.isArray(grp.members) ? grp.members.length : 0;
   const isAdmin = grp.adminUid === currentUser.uid;
   nameLabel.innerHTML = `&#128101; ${grp.name}`;
-  subLabel.textContent = `Kode Grup: ${grp.code} • ${grp.members.length} Anggota • Admin: ${grp.adminName}`;
+  subLabel.textContent = `Kode Grup: ${grp.code} • ${membersCount} Anggota • Admin: ${grp.adminName}`;
   roleBadge.style.display = "inline-block";
   roleBadge.textContent = isAdmin ? "Admin Kelas" : "Anggota";
   roleBadge.classList.toggle("admin", isAdmin);
@@ -251,12 +257,13 @@ function renderMyGroupsList() {
   listEl.innerHTML = myGroups.map(g => {
     const isSelected = g.id === activeGroupId;
     const isAdmin = g.adminUid === currentUser.uid;
+    const membersCount = Array.isArray(g.members) ? g.members.length : 0;
     return `
       <div class="group-list-card ${isSelected ? "selected" : ""}">
         <div>
           <div style="font-size:13px; font-weight:800;">${g.name}</div>
           <div style="font-size:11px; color:var(--text-muted);">
-            Kode: <b>${g.code}</b> &bull; ${isAdmin ? "Admin" : "Anggota"} (${g.members.length} orang)
+            Kode: <b>${g.code}</b> &bull; ${isAdmin ? "Admin" : "Anggota"} (${membersCount} orang)
           </div>
         </div>
         <button type="button" class="ct-btn" data-select-group="${g.id}">
@@ -265,13 +272,6 @@ function renderMyGroupsList() {
       </div>
     `;
   }).join("");
-
-  listEl.querySelectorAll("[data-select-group]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      setActiveGroup(btn.dataset.selectGroup);
-      document.getElementById("groupManageModal").classList.remove("open");
-    });
-  });
 }
 
 function renderClassTasks() {
@@ -280,14 +280,14 @@ function renderClassTasks() {
   const grp = getActiveGroup();
   if (!listEl || !grp) return;
 
-  badgeEl.textContent = activeGroupTasks.length;
+  if (badgeEl) badgeEl.textContent = String(activeGroupTasks.length);
 
   if (activeGroupTasks.length === 0) {
     listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Belum ada tugas yang dicatat Admin grup ini.</div>`;
     return;
   }
 
-  const isAdmin = currentUser && grp.adminUid === currentUser.uid;
+  const isAdmin = Boolean(currentUser && grp.adminUid === currentUser.uid);
 
   listEl.innerHTML = activeGroupTasks.map((t, idx) => `
     <div class="class-task-item ${idx === 0 ? "is-new" : ""}">
@@ -304,45 +304,6 @@ function renderClassTasks() {
       </div>
     </div>
   `).join("");
-
-  listEl.querySelectorAll("[data-copy-gtask]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const task = activeGroupTasks.find(x => x.id === btn.dataset.copyGtask);
-      if (!task) return;
-      const text = `[${task.course}] (${task.category}) ${task.title}${task.deadline ? ` | Tenggat: ${task.deadline}` : ""} — Grup ${grp.name}`;
-      navigator.clipboard.writeText(text).then(() => {
-        notifyToast("Tugas kelas disalin! Buka Google Tasks...");
-        window.open("https://tasks.google.com/", "_blank", "noopener,noreferrer");
-      });
-    });
-  });
-
-  listEl.querySelectorAll("[data-share-gtask]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const task = activeGroupTasks.find(x => x.id === btn.dataset.shareGtask);
-      if (!task) return;
-      const msg =
-        `📢 *Info Tugas Kelas (${grp.name})*\n` +
-        `Mata Kuliah: *${task.course}*\n` +
-        `Kategori: ${task.category}\n` +
-        `Tugas: *${task.title}*\n` +
-        (task.deadline ? `Tenggat: *${task.deadline}*\n` : "") +
-        (task.note ? `Catatan: ${task.note}\n` : "") +
-        `Portal: ${window.location.href}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-    });
-  });
-
-  listEl.querySelectorAll("[data-del-gtask]").forEach(btn => {
-    btn.addEventListener("click", async () => {
-      try {
-        await deleteDoc(doc(db, "study_groups", grp.id, "tasks", btn.dataset.delGtask));
-        notifyToast("Tugas kelas dihapus");
-      } catch (err) {
-        notifyToast("Gagal menghapus tugas");
-      }
-    });
-  });
 }
 
 function listenGroupTasks(groupId) {
@@ -352,7 +313,10 @@ function listenGroupTasks(groupId) {
   }
   activeGroupTasks = [];
   isInitialTaskLoad = true;
-  if (!groupId) return;
+  if (!groupId) {
+    renderClassTasks();
+    return;
+  }
 
   const qTasks = query(
     collection(db, "study_groups", groupId, "tasks"),
@@ -363,7 +327,6 @@ function listenGroupTasks(groupId) {
     const prevTopId = activeGroupTasks[0]?.id;
     activeGroupTasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
 
-    // Notifikasi real-time jika ada tugas baru masuk dari Admin
     if (!isInitialTaskLoad && activeGroupTasks.length > 0 && activeGroupTasks[0].id !== prevTopId) {
       const newest = activeGroupTasks[0];
       notifyToast(`📢 Tugas Baru (${newest.course}): ${newest.title}`);
@@ -380,6 +343,11 @@ function listenGroupTasks(groupId) {
 }
 
 function setActiveGroup(groupId) {
+  if (activeGroupId === groupId && unsubTasks) {
+    updateGroupHeaderUI();
+    renderMyGroupsList();
+    return;
+  }
   activeGroupId = groupId;
   localStorage.setItem("hcdt_active_group_id", groupId);
   updateGroupHeaderUI();
@@ -394,7 +362,13 @@ function listenUserGroups(uid) {
   }
   myGroups = [];
   if (!uid) {
+    if (unsubTasks) {
+      unsubTasks();
+      unsubTasks = null;
+    }
+    activeGroupTasks = [];
     updateGroupHeaderUI();
+    renderMyGroupsList();
     return;
   }
 
@@ -405,21 +379,86 @@ function listenUserGroups(uid) {
 
   unsubGroups = onSnapshot(qGroups, snapshot => {
     myGroups = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    let nextActiveId = activeGroupId;
     if (myGroups.length > 0 && !myGroups.some(g => g.id === activeGroupId)) {
-      activeGroupId = myGroups[0].id;
-      localStorage.setItem("hcdt_active_group_id", activeGroupId);
+      nextActiveId = myGroups[0].id;
     } else if (myGroups.length === 0) {
-      activeGroupId = "";
+      nextActiveId = "";
     }
+
+    const groupChanged = nextActiveId !== activeGroupId;
+    activeGroupId = nextActiveId;
+    localStorage.setItem("hcdt_active_group_id", activeGroupId);
+
     updateGroupHeaderUI();
     renderMyGroupsList();
-    listenGroupTasks(activeGroupId);
+
+    if (groupChanged || !unsubTasks) {
+      listenGroupTasks(activeGroupId);
+    }
   });
 }
 
 function bindGroupEvents() {
   const groupModal = document.getElementById("groupManageModal");
   const adminTaskModal = document.getElementById("adminTaskModal");
+  const myGroupsListEl = document.getElementById("myGroupsList");
+  const classTaskListEl = document.getElementById("classTaskList");
+
+  if (myGroupsListEl) {
+    myGroupsListEl.addEventListener("click", e => {
+      const selectBtn = e.target.closest("[data-select-group]");
+      if (!selectBtn) return;
+      setActiveGroup(selectBtn.dataset.selectGroup);
+      if (groupModal) groupModal.classList.remove("open");
+    });
+  }
+
+  if (classTaskListEl) {
+    classTaskListEl.addEventListener("click", async e => {
+      const grp = getActiveGroup();
+      if (!grp) return;
+
+      const copyBtn = e.target.closest("[data-copy-gtask]");
+      if (copyBtn) {
+        const task = activeGroupTasks.find(x => x.id === copyBtn.dataset.copyGtask);
+        if (!task) return;
+        const text = `[${task.course}] (${task.category}) ${task.title}${task.deadline ? ` | Tenggat: ${task.deadline}` : ""} — Grup ${grp.name}`;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (_) {}
+        notifyToast("Tugas kelas disalin! Buka Google Tasks...");
+        window.open("https://tasks.google.com/", "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const shareBtn = e.target.closest("[data-share-gtask]");
+      if (shareBtn) {
+        const task = activeGroupTasks.find(x => x.id === shareBtn.dataset.shareGtask);
+        if (!task) return;
+        const msg =
+          `📢 *Info Tugas Kelas (${grp.name})*\n` +
+          `Mata Kuliah: *${task.course}*\n` +
+          `Kategori: ${task.category}\n` +
+          `Tugas: *${task.title}*\n` +
+          (task.deadline ? `Tenggat: *${task.deadline}*\n` : "") +
+          (task.note ? `Catatan: ${task.note}\n` : "") +
+          `Portal: ${window.location.href}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      const delBtn = e.target.closest("[data-del-gtask]");
+      if (delBtn) {
+        try {
+          await deleteDoc(doc(db, "study_groups", grp.id, "tasks", delBtn.dataset.delGtask));
+          notifyToast("Tugas kelas dihapus");
+        } catch (err) {
+          notifyToast("Gagal menghapus tugas");
+        }
+      }
+    });
+  }
 
   document.getElementById("openGroupModalBtn").addEventListener("click", () => {
     if (!currentUser) {
@@ -441,7 +480,6 @@ function bindGroupEvents() {
     if (e.target === groupModal) groupModal.classList.remove("open");
   });
 
-  // Buat Grup Baru (Pembuat otomatis menjadi Admin)
   document.getElementById("submitCreateGroupBtn").addEventListener("click", async () => {
     if (!currentUser) return notifyToast("Masuk dengan Google dulu!");
     const name = document.getElementById("newGroupNameInput").value.trim();
@@ -466,7 +504,6 @@ function bindGroupEvents() {
     }
   });
 
-  // Gabung Grup via Kode
   document.getElementById("submitJoinGroupBtn").addEventListener("click", async () => {
     if (!currentUser) return notifyToast("Masuk dengan Google dulu!");
     const rawCode = document.getElementById("joinGroupCodeInput").value.trim().toUpperCase();
@@ -492,7 +529,6 @@ function bindGroupEvents() {
     }
   });
 
-  // Salin Kode Grup Aktif
   document.getElementById("copyGroupCodeBtn").addEventListener("click", () => {
     const grp = getActiveGroup();
     if (!grp) return;
@@ -502,7 +538,6 @@ function bindGroupEvents() {
     });
   });
 
-  // Modal Admin Catat Tugas Kelas
   document.getElementById("openAdminTaskModalBtn").addEventListener("click", () => {
     const grp = getActiveGroup();
     if (!grp || !currentUser || grp.adminUid !== currentUser.uid) {

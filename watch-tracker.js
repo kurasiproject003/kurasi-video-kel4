@@ -17,6 +17,8 @@
   let isApiLoading = false;
   let pollTimer = null;
   let isApplyingPlayer = false;
+  let isSyncingBadges = false;
+  let saveTimer = null;
 
   let sessionState = {
     moduleId: null,
@@ -46,6 +48,14 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(historyMap));
     } catch (_) {}
+  }
+
+  function scheduleSaveHistory() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      saveHistory();
+    }, 1500);
   }
 
   function formatDuration(sec) {
@@ -244,7 +254,7 @@
       sessionState.lastTickTime = now;
       sessionState.prevPlayerSec = curSec;
 
-      saveHistory();
+      scheduleSaveHistory();
       renderBadgesOnCards();
     }, 1000);
   }
@@ -395,7 +405,7 @@
                   const fresh = getEntry(meta.moduleId, meta);
                   fresh.durationSec = Math.floor(dur);
                   recomputeCoverage(fresh);
-                  saveHistory();
+                  scheduleSaveHistory();
                 }
               } catch (_) {}
               startPolling();
@@ -413,7 +423,7 @@
                   recordJumpIfNeeded(fresh, cur, 0);
                   sessionState.prevPlayerSec = cur;
                   fresh.lastPositionSec = Math.floor(cur);
-                  saveHistory();
+                  scheduleSaveHistory();
                 }
                 sessionState.lastTickTime = Date.now();
                 startPolling();
@@ -451,30 +461,39 @@
   }
 
   function renderBadgesOnCards() {
-    const cards = document.querySelectorAll(".topic-card[id^='card-']");
-    cards.forEach((card) => {
-      const moduleId = card.id.replace(/^card-/, "");
-      const entry = historyMap[moduleId];
-      let badge = card.querySelector(".watch-telemetry-badge");
+    if (isSyncingBadges) return;
+    isSyncingBadges = true;
+    try {
+      const cards = document.querySelectorAll(".topic-card[id^='card-']");
+      cards.forEach((card) => {
+        const moduleId = card.id.replace(/^card-/, "");
+        const entry = historyMap[moduleId];
+        let badge = card.querySelector(".watch-telemetry-badge");
 
-      if (!entry || (entry.watchedSec <= 0 && entry.skipCount <= 0)) {
-        if (badge) badge.remove();
-        return;
-      }
-
-      if (!badge) {
-        badge = document.createElement("div");
-        badge.className = "watch-telemetry-badge";
-        const titleEl = card.querySelector(".topic-title");
-        if (titleEl && titleEl.parentNode) {
-          titleEl.insertAdjacentElement("afterend", badge);
+        if (!entry || (entry.watchedSec <= 0 && entry.skipCount <= 0)) {
+          if (badge) badge.remove();
+          return;
         }
-      }
 
-      const skipText = entry.skipCount > 0 ? ` • ${entry.skipCount}x skip` : "";
-      const posText = entry.lastPositionSec > 0 ? ` • posisi ${formatDuration(entry.lastPositionSec)}` : "";
-      badge.textContent = `Terputar ${formatDuration(entry.watchedSec)} (${entry.coveragePct}%)${posText}${skipText}`;
-    });
+        const skipText = entry.skipCount > 0 ? ` • ${entry.skipCount}x skip` : "";
+        const posText = entry.lastPositionSec > 0 ? ` • posisi ${formatDuration(entry.lastPositionSec)}` : "";
+        const nextText = `Terputar ${formatDuration(entry.watchedSec)} (${entry.coveragePct}%)${posText}${skipText}`;
+
+        if (!badge) {
+          badge = document.createElement("div");
+          badge.className = "watch-telemetry-badge";
+          badge.textContent = nextText;
+          const titleEl = card.querySelector(".topic-title");
+          if (titleEl && titleEl.parentNode) {
+            titleEl.insertAdjacentElement("afterend", badge);
+          }
+        } else if (badge.textContent !== nextText) {
+          badge.textContent = nextText;
+        }
+      });
+    } finally {
+      isSyncingBadges = false;
+    }
   }
 
   function renderHistorySummaryPanel() {
@@ -515,7 +534,6 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Toggle panel riwayat tontonan
     const sec = document.getElementById("watchHistorySection");
     const toggleBtn = document.getElementById("watchHistoryToggleBtn");
     const toggleLbl = document.getElementById("watchHistoryToggleLabel");
@@ -538,9 +556,9 @@
       });
     }
 
-    // Pantau munculnya iframe YouTube di pvbVideoSlot atau di dalam kartu tanpa perlu ubah app.js
+    const cardsRoot = document.getElementById("cardsContainer") || document.body;
     const rootObserver = new MutationObserver(() => {
-      if (isApplyingPlayer) return;
+      if (isApplyingPlayer || isSyncingBadges) return;
       renderBadgesOnCards();
 
       const iframe = document.querySelector("#pvbVideoSlot iframe, [id^='card-video-slot-'] iframe");
@@ -557,7 +575,19 @@
         }
       }
     });
-    rootObserver.observe(document.body, { childList: true, subtree: true });
+    rootObserver.observe(cardsRoot, { childList: true, subtree: true });
+
+    const pvbSlot = document.getElementById("pvbVideoSlot");
+    if (pvbSlot && pvbSlot !== cardsRoot) {
+      const pvbObserver = new MutationObserver(() => {
+        if (isApplyingPlayer || isSyncingBadges) return;
+        const iframe = pvbSlot.querySelector("iframe");
+        if (iframe && iframe.dataset.watchTracked !== "1") {
+          upgradeIframeToTrackedPlayer(iframe);
+        }
+      });
+      pvbObserver.observe(pvbSlot, { childList: true, subtree: true });
+    }
 
     renderBadgesOnCards();
     renderHistorySummaryPanel();
@@ -575,6 +605,3 @@
     renderHistorySummaryPanel
   };
 })();
-
-
-
