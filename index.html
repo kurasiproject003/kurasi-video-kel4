@@ -305,61 +305,93 @@
       </button>
     </div>
     <div class="weekly-body">
-    <p class="weekly-desc">
-      Dirancang untuk mahasiswa kelas pekerja agar jadwal tontonan video kurasi dan tugas kuliah mingguan tidak terlewat.
-    </p>
-    <ul class="weekly-tasks">
-      <li><label><input type="checkbox" class="weekly-cb" data-wid="w1"> Tonton minimal 2 video kurasi materi pekan ini</label></li>
-      <li><label><input type="checkbox" class="weekly-cb" data-wid="w2"> Cek rekomendasi video baru / update catatan pekanan</label></li>
-      <li><label><input type="checkbox" class="weekly-cb" data-wid="w3"> Selesaikan tugas mingguan kuliah &amp; setel pengingat rutin</label></li>
-    </ul>
+      <p class="weekly-desc">
+        Dirancang untuk mahasiswa kelas pekerja agar jadwal tontonan video kurasi dan tugas kuliah mingguan tidak terlewat.
+      </p>
+      <ul class="weekly-tasks">
+        <li><label><input type="checkbox" class="weekly-cb" data-wid="w1"> Tonton minimal 2 video kurasi materi pekan ini</label></li>
+        <li><label><input type="checkbox" class="weekly-cb" data-wid="w2"> Cek rekomendasi video baru / update catatan pekanan</label></li>
+        <li><label><input type="checkbox" class="weekly-cb" data-wid="w3"> Selesaikan tugas mingguan kuliah &amp; setel pengingat rutin</label></li>
+      </ul>
 
-    <div class="custom-task-box">
-      <div class="custom-task-label">
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 20h9"/>
-          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        </svg>
-        Tulis Pengingat Tugas Custom (Salin ke Google Tasks)
+      <div class="custom-task-box">
+        <div class="custom-task-label">
+          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+          Tulis Pengingat Tugas Custom (Salin ke Google Tasks)
+        </div>
+        <div class="course-inline-bar" id="taskCourseInlineBar" role="group" aria-label="Pilihan Mata Kuliah">
+          <button type="button" class="course-inline-chip" data-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
+          <button type="button" class="course-inline-chip" data-course="Kalkulus Dasar">Kalkulus Dasar</button>
+          <button type="button" class="course-inline-chip" data-course="Fisika">Fisika</button>
+          <button type="button" class="course-inline-chip" data-course="Aljabar Linear">Aljabar Linear</button>
+          <button type="button" class="course-inline-chip" data-course="Kimia">Kimia</button>
+          <button type="button" class="course-inline-chip" data-course="Pemrograman Dasar">Pemrograman Dasar</button>
+          <button type="button" class="course-inline-chip" data-course="Basic English for International Communication (BEIC)">Basic English (BEIC)</button>
+          <button type="button" class="course-inline-chip" data-course="Bahasa Indonesia">Bahasa Indonesia</button>
+          <button type="button" class="course-inline-chip" data-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
+        </div>
+        <input type="text" id="customTaskCourse" autocomplete="off" placeholder="Judul Mata Kuliah (geser/ketuk pilihan di atas atau ketik manual)...">
+        <div class="category-chip-row" id="taskCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
+          <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
+          <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
+          <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
+        </div>
+        <input type="text" id="customTaskNote" placeholder="Ketuk kategori di atas atau tulis catatan tugas manual...">
       </div>
-      <div class="course-inline-bar" id="taskCourseInlineBar" role="group" aria-label="Pilihan Mata Kuliah">
-        <button type="button" class="course-inline-chip" data-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
-        <button type="button" class="course-inline-chip" data-course="Kalkulus Dasar">Kalkulus Dasar</button>
-        <button type="button" class="course-inline-chip" data-course="Fisika">Fisika</button>
-        <button type="button" class="course-inline-chip" data-course="Aljabar Linear">Aljabar Linear</button>
-        <button type="button" class="course-inline-chip" data-course="Kimia">Kimia</button>
-        <button type="button" class="course-inline-chip" data-course="Pemrograman Dasar">Pemrograman Dasar</button>
-        <button type="button" class="course-inline-chip" data-course="Basic English for International Communication (BEIC)">Basic English (BEIC)</button>
-        <button type="button" class="course-inline-chip" data-course="Bahasa Indonesia">Bahasa Indonesia</button>
-        <button type="button" class="course-inline-chip" data-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
-      </div>
-      <input type="text" id="customTaskCourse" autocomplete="off" placeholder="Judul Mata Kuliah (geser/ketuk pilihan di atas atau ketik manual)...">
-      <div class="category-chip-row" id="taskCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
-        <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
-        <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
-        <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
-        <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
-        <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
-        <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
-      </div>
-      <input type="text" id="customTaskNote" placeholder="Ketuk kategori di atas atau tulis catatan tugas manual...">
-    </div>
 
-    <div class="weekly-actions">
-      <button type="button" class="tasks-link-btn" id="syncGoogleTasksBtn">
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="20 6 9 17 4 12"/>
+      <div class="weekly-actions">
+        <button type="button" class="tasks-link-btn" id="syncGoogleTasksBtn">
+          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Salin &amp; Buka Google Tasks
+        </button>
+        <button type="button" class="mini-action" id="copyWeeklyTaskBtn" style="flex:0 1 auto; padding:7px 13px; font-size:12px;">
+          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Salin Teks Tugas
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2C. Riwayat Tontonan Video & Deteksi Skip -->
+  <section class="weekly-card collapsed" id="watchHistorySection" style="border-left-color: var(--mint);">
+    <div class="weekly-top">
+      <h3>
+        <svg class="ic-tool" style="color:var(--mint-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <polyline points="12 7 12 12 15 15"/>
         </svg>
-        Salin &amp; Buka Google Tasks
-      </button>
-      <button type="button" class="mini-action" id="copyWeeklyTaskBtn" style="flex:0 1 auto; padding:7px 13px; font-size:12px;">
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="9" y="9" width="13" height="13" rx="2"/>
-          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        Riwayat Tontonan &amp; Deteksi Skip
+      </h3>
+      <button type="button" class="weekly-toggle-btn" id="watchHistoryToggleBtn" aria-expanded="false">
+        <span id="watchHistoryToggleLabel">Buka</span>
+        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
         </svg>
-        Salin Teks Tugas
       </button>
     </div>
+    <div class="weekly-body">
+      <p class="weekly-desc">
+        Memantau akumulasi menit yang benar-benar diputar, posisi berhenti terakhir, serta lompatan (skip) per video.
+      </p>
+      <div id="watchHistoryPanel" class="rekap-list" style="max-height:220px; margin-bottom:10px;">
+        <div style="color:var(--text-muted); font-style:italic;">Belum ada riwayat tontonan video terekam.</div>
+      </div>
+      <div class="weekly-actions">
+        <button type="button" class="mini-action" id="clearWatchHistoryBtn" style="flex:0 1 auto; padding:6px 12px; font-size:11.5px;">
+          Reset Riwayat Tontonan
+        </button>
+      </div>
     </div>
   </section>
 
@@ -538,7 +570,9 @@
 <div class="toast" id="toast">Tersalin!</div>
 
 <script src="./data.js"></script>
+<script src="./watch-tracker.js"></script>
 <script type="module" src="./app.js"></script>
 <script type="module" src="./group-tugas.js"></script>
 </body>
 </html>
+

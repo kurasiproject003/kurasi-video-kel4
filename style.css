@@ -1302,3 +1302,22 @@ body.focus-mode .focus-toolbar { display: flex; }
   .app-shell { max-width: 1200px; }
   #cardsContainer { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Watch Tracker Telemetry Badge */
+.watch-telemetry-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
