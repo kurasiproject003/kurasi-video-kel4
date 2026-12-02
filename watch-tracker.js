@@ -1,6 +1,7 @@
-// watch-tracker.js — Pemantau Durasi, Skip-Skip & Ajakan Login Video
+// watch-tracker.js — Pemantau Durasi, Skip-Skip, Bukti Rekap & Ajakan Login Video
 (() => {
   const STORAGE_KEY = "hcdt_watch_history_v1";
+  const STUDIED_KEY = "hcdt_studied_ids";
   const PROMPT_SEEN_KEY = "hcdt_login_prompt_seen_v1";
   const PROMPT_AFTER_VIDEOS = 2; // Muncul setelah menutup/menyelesaikan N video (mode tamu)
   const SKIP_JUMP_THRESHOLD_SEC = 4.5; // Lompatan > 4.5 detik dihitung skip
@@ -42,6 +43,15 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function getStudiedSet() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STUDIED_KEY) || "[]");
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
   }
 
   function saveHistory() {
@@ -500,24 +510,81 @@
     const container = document.getElementById("watchHistoryPanel");
     if (!container) return;
 
+    const studiedSet = getStudiedSet();
     const list = Object.values(historyMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     if (!list.length) {
-      container.innerHTML = `<div style="color:var(--text-muted); font-style:italic;">Belum ada riwayat tontonan video terekam.</div>`;
+      container.innerHTML = `<div style="color:var(--text-muted); font-style:italic;">Belum ada riwayat &amp; bukti tontonan video terekam.</div>`;
       return;
     }
 
     container.innerHTML = list.map((item) => {
+      const isMarkedDone = studiedSet.has(item.moduleId);
+      const statusLabel = isMarkedDone
+        ? "Selesai (Ditandai Paham)"
+        : (item.completed ? "Tercapai (>=80%)" : "Sedang Dipantau");
       const skipsDetail = item.skipLogs && item.skipLogs.length
         ? item.skipLogs.slice(-3).map((s) => `${formatDuration(s.fromSec)}→${formatDuration(s.toSec)} (${escapeHtml(s.direction)})`).join(", ")
         : "-";
       return `
         <div class="rekap-item">
           <div><strong>${escapeHtml(item.title)}</strong> <span style="opacity:.75;">(${escapeHtml(item.course || "Umum")})</span></div>
-          <div>Terputar: <strong>${formatDuration(item.watchedSec)}</strong> / ${item.durationSec ? formatDuration(item.durationSec) : "?"} (${item.coveragePct}%) • Posisi: ${formatDuration(item.lastPositionSec)} • Skip: <strong>${item.skipCount}x</strong></div>
+          <div>Bukti: <strong>${formatDuration(item.watchedSec)}</strong> / ${item.durationSec ? formatDuration(item.durationSec) : "?"} (${item.coveragePct}%) • Posisi: ${formatDuration(item.lastPositionSec)} • Skip: <strong>${item.skipCount}x</strong> • <strong>${escapeHtml(statusLabel)}</strong></div>
           <div style="font-size:11px;opacity:.8;">Riwayat skip terakhir: ${skipsDetail}</div>
         </div>
       `;
     }).join("");
+  }
+
+  function buildProofText() {
+    const studiedSet = getStudiedSet();
+    const list = Object.values(historyMap).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    if (!list.length) return "";
+
+    const totalWatchedSec = list.reduce((acc, item) => acc + (Number(item.watchedSec) || 0), 0);
+    const totalSkips = list.reduce((acc, item) => acc + (Number(item.skipCount) || 0), 0);
+    const doneCount = list.filter((item) => studiedSet.has(item.moduleId) || item.completed).length;
+
+    const lines = [
+      `BUKTI REKAP TONTONAN VIDEO — PORTAL KURASI KEL. 4`,
+      `Total Video Terpantau: ${list.length} | Selesai: ${doneCount} | Durasi Terputar: ${formatDuration(totalWatchedSec)} | Total Skip: ${totalSkips}x`,
+      `----------------------------------------`
+    ];
+
+    list.forEach((item, idx) => {
+      const isMarkedDone = studiedSet.has(item.moduleId);
+      const statusText = isMarkedDone ? "Selesai" : (item.completed ? ">=80%" : "Proses");
+      lines.push(
+        `${idx + 1}. [${item.course || "Umum"}] ${item.title} — Terputar ${formatDuration(item.watchedSec)}/${item.durationSec ? formatDuration(item.durationSec) : "?"} (${item.coveragePct}%), Posisi ${formatDuration(item.lastPositionSec)}, Skip ${item.skipCount}x, Status: ${statusText}`
+      );
+    });
+
+    return lines.join("\n");
+  }
+
+  async function copyProofSummary() {
+    const text = buildProofText();
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -602,6 +669,8 @@
       renderBadgesOnCards();
       renderHistorySummaryPanel();
     },
-    renderHistorySummaryPanel
+    renderHistorySummaryPanel,
+    buildProofText,
+    copyProofSummary
   };
 })();
