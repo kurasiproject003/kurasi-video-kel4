@@ -15,6 +15,9 @@
   --accent-hover: #818cf8;
   --accent-soft: rgba(99, 102, 241, 0.14);
   --accent-text: #a5b4fc;
+  --purple: #8b5cf6;
+  --purple-soft: rgba(139, 92, 246, 0.14);
+  --purple-text: #c4b5fd;
   --mint: #10b981;
   --mint-bright: #34d399;
   --mint-text: #6ee7b7;
@@ -47,6 +50,9 @@ body.light-mode {
   --accent-hover: #4338ca;
   --accent-soft: rgba(79, 70, 229, 0.09);
   --accent-text: #4338ca;
+  --purple: #7c3aed;
+  --purple-soft: rgba(124, 58, 237, 0.10);
+  --purple-text: #6d28d9;
   --mint: #059669;
   --mint-bright: #10b981;
   --mint-text: #047857;
@@ -402,7 +408,7 @@ body.light-mode .slide-hero {
   left: -10px;
   width: 205px;
   height: 205px;
-  background-image: url("./UNPAM_logo1.png");
+  background-image: url("./UNPAM_logo1.webp");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
