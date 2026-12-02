@@ -835,8 +835,12 @@ window.toggleDrawer = function(id, tabName) {
       activeVideoModuleId = id;
       videoDockedInCard = true;
       openPanels[id] = "video";
+      focusedTopicId = id;
     }
     renderCards();
+    if (focusedTopicId === id) {
+      scrollToCardsSection();
+    }
     return;
   }
 
@@ -1342,3 +1346,4 @@ if (copyWatchProofBtn) {
 updateAuthUI();
 updateProgress();
 renderCards();
+
