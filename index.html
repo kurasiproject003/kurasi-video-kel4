@@ -1,661 +1,1763 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="dark light" />
-  <title>Portal Kurasi Video Pembelajaran • Teknik Elektro UNPAM</title>
-  <link rel="stylesheet" href="./group-tugas.css" />
-  <link rel="stylesheet" href="./style.css" />
-</head>
-<body>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap');
 
-<div class="app-shell">
-  <!-- 0. Akun Google & Tambah Video Rekomendasi Custom -->
-  <div class="auth-bar">
-    <div class="user-chip" id="userStatusChip">
-      <div class="user-avatar" id="userAvatarBox">
-        <svg class="ic-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 21a8 8 0 0 0-16 0"/>
-          <circle cx="12" cy="8" r="4"/>
-        </svg>
-      </div>
-      <div>
-        <div id="userNameLabel">Mode Tamu (Belum Masuk Google)</div>
-        <div style="font-size:10.5px; color:var(--text-muted); font-weight:600;" id="userSubLabel">Masuk dengan akun Google untuk menambah rekomendasi video</div>
-      </div>
-    </div>
+:root {
+  --bg: #070b14;
+  --bg-grad-1: rgba(99, 102, 241, 0.14);
+  --bg-grad-2: rgba(16, 185, 129, 0.09);
+  --surface: #0f1624;
+  --surface-glass: rgba(15, 22, 36, 0.88);
+  --surface-card: #121b2d;
+  --surface-sub: #0b111e;
+  --surface-tile: #152036;
+  --border: #23304a;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-text: #a5b4fc;
+  --purple: #8b5cf6;
+  --purple-soft: rgba(139, 92, 246, 0.14);
+  --purple-text: #c4b5fd;
+  --mint: #10b981;
+  --mint-bright: #34d399;
+  --mint-text: #6ee7b7;
+  --coral: #f43f5e;
+  --coral-text: #fda4af;
+  --wa: #22c55e;
+  --wa-text: #86efac;
+  --text: #f8fafc;
+  --text-sec: #e2e8f0;
+  --text-muted: #94a3b8;
+  --shadow-card: 0 8px 24px rgba(2, 6, 23, 0.36);
+  --shadow-float: 0 10px 28px rgba(2, 6, 23, 0.45);
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+}
 
-    <div class="auth-actions">
-      <button type="button" class="btn-google" id="googleLoginBtn">
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.76-2.4 3.61v3h3.88c2.27-2.09 3.54-5.17 3.54-8.85z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.31 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.28 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.61H1.26C.46 8.21 0 10.05 0 12s.46 3.79 1.26 5.39l4.02-3.1z"/>
-          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.23 2.7 1.26 6.61l4.02 3.1c.95-2.85 3.6-4.96 6.72-4.96z"/>
-        </svg>
-        Masuk Google
-      </button>
-      <button type="button" class="btn-add-video" id="openAddVideoBtn">
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-        Tambah Video
-      </button>
-      <button type="button" class="btn-logout" id="googleLogoutBtn" style="display:none;">
-        Keluar
-      </button>
-    </div>
-  </div>
+body.light-mode {
+  --bg: #f4f6fa;
+  --bg-grad-1: rgba(79, 70, 229, 0.07);
+  --bg-grad-2: rgba(5, 150, 105, 0.07);
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.9);
+  --surface-card: #ffffff;
+  --surface-sub: #f8fafc;
+  --surface-tile: #f8fafc;
+  --border: #dde3ee;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --accent-text: #4338ca;
+  --purple: #7c3aed;
+  --purple-soft: rgba(124, 58, 237, 0.10);
+  --purple-text: #6d28d9;
+  --mint: #059669;
+  --mint-bright: #10b981;
+  --mint-text: #047857;
+  --coral: #e11d48;
+  --coral-text: #be123c;
+  --wa: #16a34a;
+  --wa-text: #15803d;
+  --text: #0f172a;
+  --text-sec: #1e293b;
+  --text-muted: #64748b;
+  --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 10px 26px rgba(15, 23, 42, 0.12);
+}
 
-  <!-- 1. Search & Theme Toggle -->
-  <div class="search-wrap">
-    <div class="search-box">
-      <span class="search-icon">
-        <svg class="ic-tool" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-        </svg>
-      </span>
-      <input type="search" id="searchInput" enterkeyhint="search" placeholder="Cari matkul, topik, istilah...">
-      <button type="button" class="clear-btn" id="clearBtn" aria-label="Hapus pencarian">&#10005;</button>
-      <button type="button" class="search-submit-btn" id="searchSubmitBtn">Cari</button>
-      <div class="search-dropdown" id="searchCourseDropdown" role="listbox" aria-label="Daftar 9 Mata Kuliah">
-        <div class="search-dd-header">Langsung ke Mata Kuliah (9 Matkul)</div>
-        <button type="button" class="search-dd-item" data-dd-course="Dasar Teknik Elektro">
-          <span>1. Dasar Teknik Elektro</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Kalkulus Dasar">
-          <span>2. Kalkulus Dasar</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Fisika">
-          <span>3. Fisika</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Aljabar Linear">
-          <span>4. Aljabar Linear</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Kimia">
-          <span>5. Kimia</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Pemrograman Dasar">
-          <span>6. Pemrograman Dasar</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Basic English for International Communication (BEIC)">
-          <span>7. Basic English (BEIC)</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Bahasa Indonesia">
-          <span>8. Bahasa Indonesia</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-        <button type="button" class="search-dd-item" data-dd-course="Pendidikan Kewarganegaraan (PKn)">
-          <span>9. Pendidikan Kewarganegaraan (PKn)</span>
-          <span class="search-dd-badge">2 Topik</span>
-        </button>
-      </div>
-    </div>
-    <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Ganti Tema Gelap / Terang" aria-label="Ganti Tema">
-      <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4"/>
-        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-      </svg>
-    </button>
-  </div>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  <!-- 2. Interactive Swipeable Hero Carousel -->
-  <section class="carousel-section">
-    <div class="carousel-track" id="carouselTrack">
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
 
-      <!-- Slide 1: Hero Final Menyatu + Video Profil Portal -->
-      <div class="carousel-slide slide-hero" id="heroSlide">
-        <div class="hero-top">
-          <div class="hero-intro-group">
-            <div class="hero-text">
-              <h1 class="hero-title">Mulai Petualangan Belajarmu!</h1>
-              <p class="hero-sub">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis.</p>
-              <div class="hero-cta-stack">
-                <button type="button" class="swipe-cta" id="goToCoursesBtn">
-                  Panduan Web
-                  <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </button>
-                <button type="button" class="swipe-cta swipe-cta-blue" id="goToQaSlideBtn">
-                  Tanya Jawab AI
-                  <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="hero-people">
-              <img
-                src="./hero-figur.webp"
-                onerror="this.onerror=null;this.src='./UNPAM_logo1.webp';"
-                alt="Anggota Kelompok 4 Teknik Elektro UNPAM"
-              >
-            </div>
-          </div>
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 4%, var(--bg-grad-1) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, var(--bg-grad-2) 0%, transparent 38%);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 128px;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
 
-          <!-- Kotak Video Profil Portal + Keterangan Singkat -->
-          <div class="hero-video-panel">
-            <div class="hero-video-slot" id="heroVideoSlot">
-              <div class="hero-video-poster" id="heroVideoPoster" role="button" tabindex="0" aria-label="Putar Video Profil Portal Kurasi Kelompok 4">
-                <div class="hero-play-circle">
-                  <svg class="ic-tool ic-lg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <polygon points="6 4 20 12 6 20 6 4"/>
-                  </svg>
-                </div>
-                <div class="hero-video-caption">Animasi Presentasi Portal Kurasi</div>
-                <div class="hero-video-subcap">Ketuk untuk memutar (optimal via HTTPS / GitHub Pages)</div>
-              </div>
-            </div>
-            <p class="hero-video-desc">
-              Cuplikan presentasi fitur utama portal kurasi pembelajaran Kelompok 4.
-            </p>
-          </div>
-        </div>
+button, input, select, textarea {
+  font-family: inherit;
+}
 
-        <!-- Baris Bawah: 2 Gedung UNPAM WebP di Belakang Figur Mengapit Kotak Kredit -->
-        <div class="hero-bottom-split">
-          <div class="building-side left">
-            <img
-              src="./gedung-1.webp"
-              alt="Gedung UNPAM Kiri"
-            >
-          </div>
+svg.ic-tool {
+  width: 16px;
+  height: 16px;
+  max-width: 24px;
+  max-height: 24px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
 
-          <div class="credit-box">
-            <div class="title">
-              Dikembangkan oleh <strong>Kelompok 4 Bahasa Indonesia</strong>
-            </div>
-            <div class="members">
-              &bull; Khusnul Adim (261010100279)<br>
-              &bull; Stefanus Gian Praditya (261010100313)
-            </div>
-            <div class="prodi">Prodi Teknik Elektro UNPAM</div>
-          </div>
+svg.ic-sm {
+  width: 14px;
+  height: 14px;
+  max-width: 20px;
+  max-height: 20px;
+}
 
-          <div class="building-side right">
-            <img
-              src="./gedung-2.webp"
-              alt="Gedung UNPAM Kanan"
-            >
-          </div>
-        </div>
-      </div>
+svg.ic-lg {
+  width: 19px;
+  height: 19px;
+  max-width: 26px;
+  max-height: 26px;
+}
 
-      <!-- Slide 2: Panduan Singkat Menggunakan Web Kurasi -->
-      <div class="carousel-slide slide-subjects">
-        <div class="slide-header">
-          <h3>Panduan Eksplorasi Materi (1/2)</h3>
-          <span>Geser untuk tips fitur lanjutan &rarr;</span>
-        </div>
-        <div class="guide-slide-wrap">
-          <div class="guide-steps">
-            <div class="guide-step-item">
-              <span class="guide-step-num">1</span>
-              <div>
-                <div class="guide-step-title">Akses Cepat 9 Mata Kuliah</div>
-                <div class="guide-step-desc">Ketuk kolom pencarian di bagian atas untuk memilih langsung dari daftar 9 mata kuliah atau telusuri topik spesifik berdasarkan kata kunci.</div>
-              </div>
-            </div>
-            <div class="guide-step-item">
-              <span class="guide-step-num">2</span>
-              <div>
-                <div class="guide-step-title">Belajar Multitasking Tanpa Jeda</div>
-                <div class="guide-step-desc">Putar <b>Video</b> kurasi, lalu beralih ke tab <b>Ringkasan</b> atau <b>Istilah</b> secara bersamaan—pemutar video tetap aktif di bagian atas layar.</div>
-              </div>
-            </div>
-            <div class="guide-step-item">
-              <span class="guide-step-num">3</span>
-              <div>
-                <div class="guide-step-title">Pantau Progres, Bukti Rekap &amp; Kolaborasi Kelas</div>
-                <div class="guide-step-desc">Tandai materi yang dikuasai lewat <b>Tandai Selesai</b> di tab Ringkasan, salin <b>Bukti Rekap Tontonan</b> di panel riwayat, dan bagikan tautan ke grup WhatsApp kelas.</div>
-              </div>
-            </div>
-          </div>
+.app-shell {
+  max-width: 540px;
+  margin: 0 auto;
+  padding: 16px 16px 32px 16px;
+  transition: max-width 0.25s ease;
+}
 
-          <div class="anime-character-card" id="mascotCardSlide2">
-            <img
-              id="mascotKhusnulImg"
-              class="mascot-gif-transparent"
-              src="./mascot-1.webp"
-              onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600';"
-              alt="Ilustrasi Panduan Portal Kurasi"
-            >
-            <button type="button" class="anime-bubble-btn" id="animeBubbleBtn" title="Klik untuk tips navigasi berikutnya">
-              Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.
-            </button>
-          </div>
-        </div>
-      </div>
+.auth-bar {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 13px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+}
 
-      <!-- Slide 3: Panduan Fitur Tambahan & Tugas -->
-      <div class="carousel-slide slide-subjects">
-        <div class="slide-header">
-          <h3>Manajemen Tugas &amp; Kolaborasi (2/2)</h3>
-          <span>&larr; Geser ke panduan awal</span>
-        </div>
-        <div class="guide-slide-wrap">
-          <div class="guide-steps">
-            <div class="guide-step-item">
-              <span class="guide-step-num">4</span>
-              <div>
-                <div class="guide-step-title">Sinkronisasi Agenda ke Google Tasks</div>
-                <div class="guide-step-desc">Buka panel <b>Pengingat &amp; Update Mingguan</b>, pilih label mata kuliah dan kategori tugas, lalu salin format pengingat siap tempel ke Google Tasks.</div>
-              </div>
-            </div>
-            <div class="guide-step-item">
-              <span class="guide-step-num">5</span>
-              <div>
-                <div class="guide-step-title">Kontribusi Referensi Video Kuliah</div>
-                <div class="guide-step-desc">Masuk dengan akun Google dan gunakan fitur <b>Tambah Video</b> untuk menyumbangkan referensi pembelajaran YouTube terkurasi bagi rekan sekelas.</div>
-              </div>
-            </div>
-            <div class="guide-step-item">
-              <span class="guide-step-num">6</span>
-              <div>
-                <div class="guide-step-title">Evaluasi Pengalaman Pengguna (HCDT)</div>
-                <div class="guide-step-desc">Berikan masukan keterbacaan dan kemudahan navigasi portal melalui tombol <b>Uji Responden</b> pada bilah kontrol bagian bawah.</div>
-              </div>
-            </div>
-          </div>
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sec);
+  min-width: 0;
+  flex: 1 1 200px;
+}
 
-          <div class="anime-character-card" id="mascotCardSlide3">
-            <img
-              id="mascotStefanusImg"
-              class="mascot-gif-transparent"
-              src="./mascot-2.webp"
-              onerror="this.onerror=null;this.src='https://lh3.googleusercontent.com/d/1TCvhakmGJDkJ3qk9a6IYM-SU9umPX3P8=w600';"
-              alt="Ilustrasi Manajemen Tugas Portal Kurasi"
-            >
-            <button type="button" class="anime-bubble-btn" id="stefanusBubbleBtn" title="Klik untuk tips produktivitas berikutnya">
-              Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.
-            </button>
-          </div>
-        </div>
-      </div>
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--accent-soft);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-      <!-- Slide 4: Tanya Jawab AI Berbasis Materi Kurasi -->
-      <div class="carousel-slide slide-subjects slide-qa" id="qaSlide">
-        <div class="slide-header">
-          <h3>Tanya Jawab AI Materi Kuliah</h3>
-          <span>Jawaban dari Ringkasan, Glosarium &amp; Video Kurasi</span>
-        </div>
+.user-avatar img {
+  width: 30px;
+  height: 30px;
+  object-fit: cover;
+  display: block;
+}
 
-        <div class="qa-controls-row">
-          <select id="qaCourseFilter" class="qa-select" aria-label="Filter Mata Kuliah Tanya Jawab">
-            <option value="all">Semua Mata Kuliah (9 Matkul)</option>
-            <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-            <option value="Kalkulus Dasar">Kalkulus Dasar</option>
-            <option value="Fisika">Fisika</option>
-            <option value="Aljabar Linear">Aljabar Linear</option>
-            <option value="Kimia">Kimia</option>
-            <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-            <option value="Basic English for International Communication (BEIC)">Basic English (BEIC)</option>
-            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-            <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
-          </select>
-        </div>
+.auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
 
-        <div class="qa-prompt-bar">
-          <input type="text" id="qaQuestionInput" class="qa-input" placeholder="Tanya konsep, rumus, istilah, atau matkul (misal: hukum ohm, sel volta, EYD V)...">
-          <button type="button" class="qa-ask-btn" id="qaAskBtn">Tanya</button>
-        </div>
+.btn-google {
+  background: var(--surface-sub);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.18s ease, transform 0.14s ease;
+}
 
-        <div class="qa-quick-chips" id="qaQuickChips" role="group" aria-label="Pertanyaan Cepat">
-          <button type="button" class="qa-chip" data-q="hukum ohm dan kirchhoff">Hukum Ohm &amp; KCL/KVL</button>
-          <button type="button" class="qa-chip" data-q="limit fungsi dan turunan">Limit &amp; Turunan</button>
-          <button type="button" class="qa-chip" data-q="sel volta redoks elektrolisis baterai">Sel Volta &amp; Redoks</button>
-          <button type="button" class="qa-chip" data-q="percabangan perulangan algoritma python">Algoritma &amp; Loop Python</button>
-          <button type="button" class="qa-chip" data-q="eyd kalimat efektif">EYD V &amp; Kalimat Efektif</button>
-        </div>
+.btn-google:hover { border-color: var(--accent); }
+.btn-google:active { transform: scale(0.97); }
 
-        <div class="qa-answer-box" id="qaAnswerBox" aria-live="polite">
-          <div class="qa-placeholder">
-            Ketik pertanyaan di atas atau ketuk salah satu topik cepat untuk mencari jawaban ringkas beserta tautan topik &amp; video terkait.
-          </div>
-        </div>
+.btn-add-video {
+  background: linear-gradient(135deg, var(--accent), var(--mint));
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.18s ease, transform 0.14s ease;
+}
 
-        <div class="qa-slide-footer">
-          <button type="button" class="qa-back-slide-btn" id="qaBackSlideBtn">
-            <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
-            Kembali ke Beranda
-          </button>
-          <button type="button" class="qa-explore-slide-btn" id="guideJumpTopikBtn">
-            Mulai Jelajahi Topik
-            <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
-          </button>
-        </div>
-      </div>
+.btn-add-video:hover { opacity: 0.94; }
+.btn-add-video:active { transform: scale(0.97); }
 
-    </div>
+.btn-logout {
+  background: var(--surface-sub);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
 
-    <div class="carousel-dots" id="carouselDots">
-      <button type="button" class="dot-btn active" data-slide="0" aria-label="Slide 1"></button>
-      <button type="button" class="dot-btn" data-slide="1" aria-label="Slide 2"></button>
-      <button type="button" class="dot-btn" data-slide="2" aria-label="Slide 3"></button>
-      <button type="button" class="dot-btn" data-slide="3" aria-label="Slide 4 Tanya Jawab AI"></button>
-    </div>
-  </section>
+.search-wrap {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
-  <!-- 2B. Pengingat & Update Mingguan (Custom Task -> Google Tasks) -->
-  <section class="weekly-card collapsed" id="weeklyCard">
-    <div class="weekly-top">
-      <h3>
-        <svg class="ic-tool" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="18" rx="4"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-          <rect x="7" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-          <rect x="12" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-        </svg>
-        Pengingat &amp; Update Mingguan
-      </h3>
-      <button type="button" class="weekly-toggle-btn" id="weeklyToggleBtn" aria-expanded="false">
-        <span id="weeklyToggleLabel">Buka</span>
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
-    </div>
-    <div class="weekly-body">
-      <p class="weekly-desc">
-        Dirancang untuk mahasiswa kelas pekerja agar jadwal tontonan video kurasi dan tugas kuliah mingguan tidak terlewat.
-      </p>
-      <ul class="weekly-tasks">
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w1"> Tonton minimal 2 video kurasi materi pekan ini</label></li>
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w2"> Cek rekomendasi video baru / update catatan pekanan</label></li>
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w3"> Selesaikan tugas mingguan kuliah &amp; setel pengingat rutin</label></li>
-      </ul>
+.search-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  align-items: center;
+  transition: border-color 0.2s ease;
+}
 
-      <div class="custom-task-box">
-        <div class="custom-task-label">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-          Tulis Pengingat Tugas Custom (Salin ke Google Tasks)
-        </div>
-        <div class="course-inline-bar" id="taskCourseInlineBar" role="group" aria-label="Pilihan Mata Kuliah">
-          <button type="button" class="course-inline-chip" data-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
-          <button type="button" class="course-inline-chip" data-course="Kalkulus Dasar">Kalkulus Dasar</button>
-          <button type="button" class="course-inline-chip" data-course="Fisika">Fisika</button>
-          <button type="button" class="course-inline-chip" data-course="Aljabar Linear">Aljabar Linear</button>
-          <button type="button" class="course-inline-chip" data-course="Kimia">Kimia</button>
-          <button type="button" class="course-inline-chip" data-course="Pemrograman Dasar">Pemrograman Dasar</button>
-          <button type="button" class="course-inline-chip" data-course="Basic English for International Communication (BEIC)">Basic English (BEIC)</button>
-          <button type="button" class="course-inline-chip" data-course="Bahasa Indonesia">Bahasa Indonesia</button>
-          <button type="button" class="course-inline-chip" data-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
-        </div>
-        <input type="text" id="customTaskCourse" autocomplete="off" placeholder="Judul Mata Kuliah (geser/ketuk pilihan di atas atau ketik manual)...">
-        <div class="category-chip-row" id="taskCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
-          <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
-          <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
-        </div>
-        <input type="text" id="customTaskNote" placeholder="Ketuk kategori di atas atau tulis catatan tugas manual...">
-      </div>
+.search-box:focus-within { border-color: var(--accent); }
 
-      <div class="weekly-actions">
-        <button type="button" class="tasks-link-btn" id="syncGoogleTasksBtn">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Salin &amp; Buka Google Tasks
-        </button>
-        <button type="button" class="mini-action" id="copyWeeklyTaskBtn" style="flex:0 1 auto; padding:7px 13px; font-size:12px;">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          Salin Teks Tugas
-        </button>
-      </div>
-    </div>
-  </section>
+.search-box input {
+  width: 100%;
+  padding: 11px 92px 11px 38px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  outline: none;
+}
 
-  <!-- 2C. Riwayat Tontonan Video & Deteksi Skip -->
-  <section class="weekly-card collapsed" id="watchHistorySection" style="border-left-color: var(--mint);">
-    <div class="weekly-top">
-      <h3>
-        <svg class="ic-tool" style="color:var(--mint-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9"/>
-          <polyline points="12 7 12 12 15 15"/>
-        </svg>
-        Riwayat Tontonan &amp; Deteksi Skip
-      </h3>
-      <button type="button" class="weekly-toggle-btn" id="watchHistoryToggleBtn" aria-expanded="false">
-        <span id="watchHistoryToggleLabel">Buka</span>
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
-    </div>
-    <div class="weekly-body">
-      <p class="weekly-desc">
-        Memantau akumulasi menit yang benar-benar diputar, posisi berhenti terakhir, serta lompatan (skip) per video.
-      </p>
-      <div id="watchHistoryPanel" class="rekap-list" style="max-height:220px; margin-bottom:10px;">
-        <div style="color:var(--text-muted); font-style:italic;">Belum ada riwayat tontonan video terekam.</div>
-      </div>
-      <div class="weekly-actions">
-        <button type="button" class="tasks-link-btn" id="copyWatchProofBtn" style="padding:6px 12px; font-size:11.5px;">
-          Salin Bukti Rekap
-        </button>
-        <button type="button" class="mini-action" id="clearWatchHistoryBtn" style="flex:0 1 auto; padding:6px 12px; font-size:11.5px;">
-          Reset Riwayat Tontonan
-        </button>
-      </div>
-    </div>
-  </section>
+.search-box input::placeholder { color: var(--text-muted); }
 
-  <!-- 3. Topic List Header & Kategori Mata Kuliah -->
-  <div class="course-category-bar" id="courseCategoryBar" role="tablist" aria-label="Kategori Mata Kuliah">
-    <button type="button" class="course-cat-pill active" data-cat-course="all">Semua Matkul</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Kalkulus Dasar">Kalkulus Dasar</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Fisika">Fisika</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Aljabar Linear">Aljabar Linear</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Kimia">Kimia</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Pemrograman Dasar">Pemrograman Dasar</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Basic English for International Communication (BEIC)">BEIC</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Bahasa Indonesia">Bahasa Indonesia</button>
-    <button type="button" class="course-cat-pill" data-cat-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
-  </div>
+.search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
 
-  <div class="section-head" id="topikSectionHead">
-    <h2>Topik Pembelajaran</h2>
-    <span class="filter-badge" id="activeFilterLabel">Semua (22 Topik)</span>
-  </div>
+.clear-btn {
+  position: absolute;
+  right: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
 
-  <!-- Toolbar Mode Fokus 1 Topik -->
-  <div class="focus-toolbar" id="focusToolbar">
-    <button type="button" class="focus-back-btn" id="exitFocusBtn">&larr; Kembali ke Semua Topik</button>
-    <div class="focus-nav-group">
-      <button type="button" class="mini-action" id="prevFocusBtn" style="flex:0 1 auto; padding:6px 12px;">&larr; Topik Sblm</button>
-      <button type="button" class="mini-action" id="nextFocusBtn" style="flex:0 1 auto; padding:6px 12px;">Topik Brkt &rarr;</button>
-    </div>
-  </div>
+.search-submit-btn {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
 
-  <!-- Pemutar Video Aktif Persisten (tetap berjalan saat membuka Ringkasan / Istilah) -->
-  <div class="persistent-video-bar" id="persistentVideoBar" aria-live="polite">
-    <div class="pvb-header">
-      <div class="pvb-title-wrap">
-        <div class="pvb-title" id="pvbTitle">-</div>
-      </div>
-      <div class="pvb-actions">
-        <a href="#" target="_blank" rel="noopener noreferrer" class="ext-yt-link" id="pvbYtLink">YouTube</a>
-        <button type="button" class="mini-action" id="pvbDockBtn" style="flex:0 1 auto; padding:5px 9px; font-size:11px;">Pindah ke Kartu</button>
-        <button type="button" class="mini-action" id="pvbCloseBtn" style="flex:0 1 auto; padding:5px 9px; font-size:11px;">Tutup</button>
-      </div>
-    </div>
-    <div class="video-box">
-      <div class="video-aspect" id="pvbVideoSlot"></div>
-    </div>
-  </div>
+.search-submit-btn:hover { background: var(--accent-hover); }
+.search-submit-btn:active { transform: translateY(-50%) scale(0.96); }
 
-  <!-- 4. Progressive Disclosure Topic Cards -->
-  <div id="cardsContainer"></div>
+.theme-toggle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-float);
+  transition: border-color 0.2s ease, transform 0.16s ease;
+}
 
-  <div class="empty-box" id="emptyBox">
-    <h3>Topik tidak ditemukan</h3>
-    <p>Coba kata kunci lain seperti <b>Baterai</b>, <b>Ohm</b>, <b>Limit</b>, atau <b>EYD</b>.</p>
-    <button type="button" class="mini-action" id="resetFilterBtn" style="max-width: 180px; margin: 0 auto;">Tampilkan Semua</button>
-  </div>
-</div>
+.theme-toggle-btn:hover { border-color: var(--accent); }
+.theme-toggle-btn:active { transform: scale(0.94); }
 
-<!-- 5. Floating Bottom Dock -->
-<div class="bottom-dock">
-  <div class="progress-pill">Progres: <span id="progressText">0 / 22</span> Selesai</div>
-  <button type="button" class="test-btn" id="openModalBtn">
-    <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M9 11l3 3L22 4"/>
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-    </svg>
-    Uji Responden
-  </button>
-</div>
+.carousel-section { margin-bottom: 18px; }
 
-<!-- 6A. Modal Tambah Video Rekomendasi Custom -->
-<div class="modal-backdrop" id="addVideoModal">
-  <div class="modal">
-    <h3>Tambah Video Rekomendasi</h3>
-    <p>Bagikan video YouTube pilihanmu agar teman sekelas mudah belajar dan bisa langsung di-share ke WhatsApp.</p>
+.carousel-track {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  gap: 14px;
+  scrollbar-width: none;
+  border-radius: var(--radius-xl);
+}
 
-    <label for="vidCourse">Mata Kuliah</label>
-    <select id="vidCourse">
-      <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
-      <option value="Kalkulus Dasar">Kalkulus Dasar</option>
-      <option value="Fisika">Fisika</option>
-      <option value="Aljabar Linear">Aljabar Linear</option>
-      <option value="Kimia">Kimia</option>
-      <option value="Pemrograman Dasar">Pemrograman Dasar</option>
-      <option value="Basic English for International Communication (BEIC)">Basic English for International Communication (BEIC)</option>
-      <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-      <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
-    </select>
+.carousel-track::-webkit-scrollbar { display: none; }
 
-    <label for="vidWeek">Pekan / Topik</label>
-    <input type="text" id="vidWeek" placeholder="Contoh: Materi 3 atau Rekomendasi Teman">
+.carousel-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: start;
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
 
-    <label for="vidTitle">Judul Video / Topik</label>
-    <input type="text" id="vidTitle" placeholder="Contoh: 03. Rangkaian Seri-Paralel Resistor">
+.slide-hero {
+  isolation: isolate;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(135deg, #2b2069 0%, #191f48 52%, #133144 100%);
+  border: 1.5px solid rgba(167, 139, 250, 0.35);
+  box-shadow: var(--shadow-card);
+}
 
-    <label for="vidUrl">Tautan atau ID Video YouTube</label>
-    <input type="text" id="vidUrl" placeholder="Tempel link https://youtu.be/... atau ID video">
+.slide-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 58% 26% at 24% 18%, rgba(255, 255, 255, 0.14), transparent 70%),
+    radial-gradient(ellipse 65% 28% at 76% 24%, rgba(255, 255, 255, 0.11), transparent 72%),
+    radial-gradient(ellipse 50% 22% at 52% 12%, rgba(224, 231, 255, 0.09), transparent 70%);
+  filter: blur(8px);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 1;
+}
 
-    <label for="vidSummary">Ringkasan / Alasan Direkomendasikan</label>
-    <textarea id="vidSummary" rows="2" placeholder="Jelaskan singkat inti materi atau bagian menit penting..."></textarea>
+body.light-mode .slide-hero::after {
+  background:
+    radial-gradient(ellipse 58% 26% at 24% 18%, rgba(255, 255, 255, 0.24), transparent 70%),
+    radial-gradient(ellipse 65% 28% at 76% 24%, rgba(255, 255, 255, 0.18), transparent 72%),
+    radial-gradient(ellipse 50% 22% at 52% 12%, rgba(255, 255, 255, 0.14), transparent 70%);
+  opacity: 0.78;
+}
 
-    <label for="vidTerm">Istilah Penting (Opsional, format: Istilah: Penjelasan)</label>
-    <input type="text" id="vidTerm" placeholder="Contoh: Hambatan Pengganti: Nilai resistansi tunggal ekuivalen">
+body.light-mode .slide-hero {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #059669 100%);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 26px rgba(79, 70, 229, 0.2);
+}
 
-    <div class="modal-actions">
-      <button type="button" class="mini-action" id="closeAddVideoBtn">Batal</button>
-      <button type="button" class="test-btn" id="saveCustomVideoBtn" style="padding: 9px 18px;">Simpan Video</button>
-    </div>
-  </div>
-</div>
+.slide-hero::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: -10px;
+  width: 205px;
+  height: 205px;
+  background-image: url("./UNPAM_logo1.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  opacity: 0.24;
+  pointer-events: none;
+  z-index: 0;
+}
 
-<!-- 6B. Modal Uji Keterbacaan HCDT -->
-<div class="modal-backdrop" id="feedbackModal">
-  <div class="modal">
-    <h3>Uji Keterbacaan (Testing HCDT)</h3>
-    <p>Penilaian singkat pengalaman pengguna terhadap antarmuka portal kurasi.</p>
+.slide-subjects {
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
 
-    <label for="fbName">Nama &amp; NIM Responden</label>
-    <input type="text" id="fbName" placeholder="Contoh: Raka Pratama (261010100xxx)">
+.hero-top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  align-items: start;
+  position: relative;
+  z-index: 3;
+  margin-bottom: 2px;
+}
 
-    <div class="rubric-grid">
-      <div>
-        <label for="u1">U-1: Kemudahan Navigasi</label>
-        <select id="u1">
-          <option value="5">5 - Sangat Mudah</option>
-          <option value="4">4 - Mudah</option>
-          <option value="3">3 - Cukup</option>
-          <option value="2">2 - Sulit</option>
-        </select>
-      </div>
-      <div>
-        <label for="u2">U-2: Keterbacaan EYD V</label>
-        <select id="u2">
-          <option value="5">5 - Sangat Jelas</option>
-          <option value="4">4 - Jelas</option>
-          <option value="3">3 - Cukup</option>
-          <option value="2">2 - Kurang</option>
-        </select>
-      </div>
-      <div>
-        <label for="u3">U-3: Manfaat Glosarium</label>
-        <select id="u3">
-          <option value="5">5 - Sangat Membantu</option>
-          <option value="4">4 - Membantu</option>
-          <option value="3">3 - Cukup</option>
-          <option value="2">2 - Kurang</option>
-        </select>
-      </div>
-      <div>
-        <label for="u4">U-4: Efisiensi Waktu</label>
-        <select id="u4">
-          <option value="5">5 - Sangat Hemat</option>
-          <option value="4">4 - Hemat Waktu</option>
-          <option value="3">3 - Cukup</option>
-          <option value="2">2 - Kurang</option>
-        </select>
-      </div>
-    </div>
+.hero-intro-group {
+  position: relative;
+  display: block;
+  min-height: 192px;
+}
 
-    <label for="u5">U-5: Kenyamanan Tampilan di HP</label>
-    <select id="u5">
-      <option value="5">5 - Sangat Nyaman &amp; Simpel</option>
-      <option value="4">4 - Nyaman</option>
-      <option value="3">3 - Cukup</option>
-      <option value="2">2 - Kurang</option>
-    </select>
+.hero-text {
+  position: relative;
+  z-index: 4;
+  max-width: 46%;
+}
 
-    <label for="fbNote">Catatan / Saran Responden</label>
-    <textarea id="fbNote" rows="2" placeholder="Tulis masukan singkat..."></textarea>
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.36rem;
+  font-weight: 800;
+  line-height: 1.16;
+  margin-bottom: 9px;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(15, 23, 42, 0.78);
+}
 
-    <div class="modal-actions">
-      <button type="button" class="mini-action" id="closeModalBtn">Tutup</button>
-      <button type="button" class="test-btn" id="submitFeedbackBtn" style="padding: 9px 18px;">Simpan Skor</button>
-    </div>
+.hero-sub {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #e2e8f0;
+  margin-bottom: 14px;
+  text-shadow: 0 2px 10px rgba(15, 23, 42, 0.72);
+}
 
-    <div class="rekap-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:12.5px;" id="rekapCountLabel">Rekap Responden (0)</strong>
-        <button type="button" class="mini-action" id="copyRekapBtn" style="flex:0 1 auto; padding:5px 10px; font-size:11.5px;">Salin Rekap</button>
-      </div>
-      <div class="rekap-list" id="rekapList">
-        <div style="color:var(--text-muted); font-style:italic;">Belum ada data responden.</div>
-      </div>
-    </div>
-  </div>
-</div>
+.swipe-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  font-size: 0.78rem;
+  border-radius: 11px;
+  border: 1px solid rgba(110, 231, 183, 0.55);
+  background: rgba(15, 23, 42, 0.82);
+  color: #6ee7b7;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
 
-<div class="toast" id="toast">Tersalin!</div>
+.hero-cta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
 
-<script src="./data.js"></script>
-<script src="./watch-tracker.js"></script>
-<script type="module" src="./app.js"></script>
-<script type="module" src="./group-tugas.js"></script>
-</body>
-</html>
+.swipe-cta:hover { background: rgba(15, 23, 42, 0.94); }
+.swipe-cta:active { transform: scale(0.96); }
+
+.swipe-cta-blue {
+  border-color: rgba(96, 165, 250, 0.65);
+  background: rgba(29, 78, 216, 0.82);
+  color: #dbeafe;
+}
+
+.swipe-cta-blue:hover {
+  background: rgba(37, 99, 235, 0.94);
+}
+
+/* Figur mahasiswa di atas gedung */
+.hero-people {
+  position: absolute;
+  right: -8px;
+  bottom: -10px;
+  top: auto;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hero-people img {
+  width: 215px;
+  max-width: none;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.42));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.75) 18%,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 1) 90%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.75) 18%,
+    rgba(0, 0, 0, 1) 42%,
+    rgba(0, 0, 0, 1) 90%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+}
+
+.hero-video-panel {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-video-slot {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+  touch-action: manipulation;
+}
+
+.hero-video-desc {
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: #e2e8f0;
+  padding: 0 4px;
+  text-shadow: 0 1px 8px rgba(15, 23, 42, 0.75);
+}
+
+.hero-video-poster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.42), transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.32), transparent 55%),
+    #0b1120;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hero-play-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.hero-video-poster:hover .hero-play-circle,
+.hero-video-poster:active .hero-play-circle {
+  transform: scale(1.06);
+  background: var(--accent);
+}
+
+.hero-video-caption {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.hero-video-subcap {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.hero-video-slot iframe,
+.hero-video-slot video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+  background: #000000;
+}
+
+/* Layer bawah: gedung di belakang figur (z-index 1), kotak kredit di depan (z-index 5) */
+.hero-bottom-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "credit credit"
+    "left right";
+  gap: 4px;
+  align-items: end;
+  position: relative;
+  z-index: 2;
+}
+
+.credit-box {
+  grid-area: credit;
+  position: relative;
+  z-index: 5;
+  background: rgba(11, 17, 32, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  padding: 11px 14px;
+  text-align: center;
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.5);
+  overflow: hidden;
+}
+
+.credit-box::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-20deg);
+  animation: creditShine 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes creditShine {
+  0% { left: -120%; }
+  45%, 100% { left: 150%; }
+}
+
+.credit-box .title { font-size: 0.8rem; color: #e2e8f0; margin-bottom: 3px; }
+.credit-box .title strong { color: #facc15; }
+.credit-box .members { font-size: 0.74rem; color: #cbd5e1; line-height: 1.42; }
+.credit-box .prodi { font-size: 0.76rem; font-weight: 700; color: #93c5fd; margin-top: 3px; }
+
+.building-side {
+  display: flex;
+  align-items: flex-end;
+  height: 156px;
+  margin-top: -28px;
+  margin-bottom: -14px;
+  overflow: visible;
+  border-radius: 0;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.building-side.left { grid-area: left; justify-content: flex-start; }
+.building-side.right { grid-area: right; justify-content: flex-end; }
+
+.building-side::after {
+  content: none;
+  display: none;
+}
+
+.building-side img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 156px;
+  object-fit: contain;
+  object-position: center bottom;
+  transform: scale(1.24);
+  transform-origin: center bottom;
+  opacity: 0.45;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: saturate(0.85) contrast(1.02);
+}
+
+.slide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.slide-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 15.5px; font-weight: 700; color: var(--text); }
+.slide-header span { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.dot-btn {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  border: none;
+  background: var(--border);
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.dot-btn.active { width: 22px; background: var(--accent); }
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 0;
+  right: 0;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-float);
+  padding: 6px;
+  display: none;
+  z-index: 75;
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.search-dropdown.open { display: block; }
+
+.search-dd-header {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 10px 6px 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.search-dd-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.search-dd-item:hover, .search-dd-item.active { background: var(--accent-soft); color: var(--accent-text); }
+
+.search-dd-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mint-text);
+  background: rgba(16, 185, 129, 0.12);
+  padding: 2px 8px;
+  border-radius: 7px;
+  white-space: nowrap;
+}
+
+.guide-slide-wrap { display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
+
+@media (min-width: 768px) {
+  .guide-slide-wrap { grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
+}
+
+.guide-steps { display: grid; gap: 7px; }
+
+.guide-step-item {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.guide-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.guide-step-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.guide-step-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+
+.anime-character-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 4px 2px 0 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 10px;
+  position: relative;
+}
+
+.mascot-gif-transparent {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 165px;
+  height: auto;
+  max-height: 175px;
+  object-fit: contain;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 18px rgba(2, 6, 23, 0.3));
+  transition: transform 0.22s ease;
+}
+
+.mascot-gif-transparent:hover { transform: translateY(-3px) scale(1.02); }
+
+@media (min-width: 768px) {
+  .mascot-gif-transparent { max-width: 215px; max-height: 225px; }
+}
+
+.anime-bubble-btn {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 11px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-sec);
+  line-height: 1.38;
+  cursor: pointer;
+  width: 100%;
+  transition: border-color 0.16s ease;
+}
+
+.anime-bubble-btn:hover { border-color: var(--accent); color: var(--text); }
+
+.persistent-video-bar {
+  display: none;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--coral);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.persistent-video-bar.active { display: block; }
+
+.pvb-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.pvb-title-wrap { min-width: 0; flex: 1; }
+.pvb-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pvb-actions { display: flex; gap: 6px; align-items: center; }
+
+.weekly-toggle-btn {
+  background: var(--surface-sub);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.weekly-toggle-btn:hover { border-color: var(--accent); color: var(--text); }
+.weekly-toggle-btn svg { transition: transform 0.22s ease; }
+.weekly-card.collapsed .weekly-toggle-btn svg { transform: rotate(-90deg); }
+.weekly-card.collapsed .weekly-body { display: none; }
+.weekly-card.collapsed .weekly-top { margin-bottom: 0; }
+
+.weekly-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.weekly-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+.weekly-top h3 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 7px; }
+.weekly-desc { font-size: 12.5px; color: var(--text-muted); margin-bottom: 11px; line-height: 1.48; }
+.weekly-tasks { list-style: none; display: grid; gap: 7px; margin-bottom: 12px; font-size: 12.5px; color: var(--text-sec); }
+.weekly-tasks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.weekly-tasks input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+
+.custom-task-box {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.custom-task-label { font-size: 11.5px; font-weight: 700; color: var(--accent-text); display: inline-flex; align-items: center; gap: 6px; }
+
+.custom-task-box input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.custom-task-box input:focus { border-color: var(--accent); }
+
+.course-inline-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px 0; }
+.course-inline-bar::-webkit-scrollbar { display: none; }
+
+.course-inline-chip {
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text-sec);
+  border-radius: 9px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.course-inline-chip:hover, .course-inline-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+
+.category-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.task-cat-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text-sec);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.task-cat-chip:hover { border-color: var(--mint); color: var(--mint-text); }
+.task-cat-chip.active { background: rgba(16, 185, 129, 0.14); border-color: var(--mint); color: var(--mint-text); }
+
+.weekly-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.tasks-link-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.tasks-link-btn:hover { background: var(--accent-hover); }
+.tasks-link-btn:active { transform: scale(0.97); }
+
+.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; flex-wrap: wrap; scroll-margin-top: 72px; }
+.section-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.015em; color: var(--text); }
+.filter-badge { font-size: 11.5px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); border: 1px solid rgba(99, 102, 241, 0.25); padding: 4px 11px; border-radius: 9px; }
+
+.topic-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 17px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, background-color 0.25s ease, transform 0.18s ease;
+}
+
+.topic-card:hover { border-color: rgba(99, 102, 241, 0.45); }
+.topic-card.studied { border-color: rgba(16, 185, 129, 0.55); }
+
+.card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.course-pill { font-size: 11px; font-weight: 700; color: var(--mint-text); background: rgba(16, 185, 129, 0.11); border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 10px; border-radius: 8px; letter-spacing: 0.01em; }
+.week-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.week-done-tag { color: var(--mint-text); font-weight: 700; }
+
+.topic-title { font-size: 15.5px; font-weight: 700; line-height: 1.4; color: var(--text); margin-bottom: 6px; letter-spacing: -0.01em; }
+.contributor-line { font-size: 11.5px; color: var(--text-muted); margin-bottom: 14px; padding-bottom: 11px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.contributor-meta { display: inline-flex; align-items: center; gap: 5px; }
+
+.del-custom-btn {
+  background: transparent;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  color: var(--coral-text);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tool-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+
+.tool-btn {
+  padding: 8px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-sub);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  transition: all 0.16s ease;
+}
+
+.tool-btn:hover { border-color: var(--text-muted); color: var(--text); }
+.tool-btn:active { transform: scale(0.97); }
+.btn-video.active { background: rgba(244, 63, 94, 0.14); border-color: var(--coral); color: var(--coral-text); }
+.btn-summary.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.btn-terms.active { background: rgba(16, 185, 129, 0.14); border-color: var(--mint); color: var(--mint-text); }
+
+.btn-wa-share {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  background: rgba(34, 197, 94, 0.08);
+  color: var(--wa-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+}
+
+.btn-wa-share:hover { background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.55); }
+.btn-wa-share:active { transform: scale(0.985); }
+
+.drawer {
+  display: none;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  animation: fadeIn 0.2s ease-out;
+}
+
+.drawer.open { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.video-box { background: #050811; border: 1px solid var(--border); border-radius: 13px; overflow: hidden; }
+.video-topbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface-sub); border-bottom: 1px solid var(--border-subtle); font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+.ext-yt-link {
+  background: var(--coral);
+  color: #ffffff;
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.video-aspect { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; }
+.video-aspect iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.summary-panel { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 13px; padding: 13px; }
+.cpmk-badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--accent-text); background: var(--accent-soft); padding: 4px 9px; border-radius: 7px; margin-bottom: 9px; }
+.summary-body { font-size: 13.5px; line-height: 1.65; color: var(--text-sec); margin-bottom: 12px; }
+.drawer-footer-btns { display: flex; gap: 8px; }
+
+.mini-action {
+  flex: 1;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.mini-action:hover { border-color: var(--accent); }
+.mini-action.done-active { background: rgba(16, 185, 129, 0.14); border-color: var(--mint); color: var(--mint-text); }
+
+.terms-panel { background: var(--surface-sub); border: 1px solid var(--border); border-radius: 13px; padding: 13px; }
+.term-row { padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; line-height: 1.5; color: var(--text-sec); }
+.term-row:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: none; }
+.term-row strong { color: var(--mint-text); display: block; margin-bottom: 2px; font-size: 12.5px; }
+
+.empty-box { display: none; text-align: center; background: var(--surface-card); border: 1px dashed var(--border); border-radius: 18px; padding: 34px 20px; }
+.empty-box h3 { font-size: 15.5px; margin-bottom: 6px; }
+.empty-box p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 14px; }
+
+.bottom-dock {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 508px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 7px 9px 7px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow-float);
+  z-index: 60;
+}
+
+.progress-pill { font-size: 12.5px; font-weight: 700; color: var(--text); }
+.progress-pill span { color: var(--mint-text); font-weight: 800; }
+
+.test-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.test-btn:hover { background: var(--accent-hover); }
+.test-btn:active { transform: scale(0.97); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  max-width: 500px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 20px;
+  color: var(--text);
+  box-shadow: var(--shadow-float);
+}
+
+.modal h3 { font-size: 16.5px; font-weight: 800; margin-bottom: 4px; }
+.modal p { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.45; }
+.modal label { display: block; font-size: 11.5px; font-weight: 700; color: var(--accent-text); margin-bottom: 5px; }
+
+.modal input, .modal select, .modal textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 13px;
+  margin-bottom: 10px;
+  outline: none;
+}
+
+.modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent); }
+
+.rubric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+.rekap-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+.rekap-list { max-height: 130px; overflow-y: auto; background: var(--surface-sub); border: 1px solid var(--border-subtle); border-radius: 11px; padding: 10px; font-size: 12px; margin-top: 8px; }
+.rekap-item { padding: 5px 0; border-bottom: 1px dashed var(--border); }
+.rekap-item:last-child { border-bottom: none; }
+
+.toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(15, 23, 42, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  max-width: calc(100vw - 32px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 9999;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+body.focus-mode #cardsContainer { display: block !important; grid-template-columns: 1fr !important; gap: 0 !important; }
+body.focus-mode .topic-card { width: 100%; max-width: 100%; padding: 22px 24px; border-radius: 20px; }
+body.focus-mode .topic-title { font-size: clamp(1.15rem, 2vw, 1.45rem); line-height: 1.35; }
+body.focus-mode .tool-pills { max-width: 560px; }
+body.focus-mode .btn-wa-share { max-width: 560px; }
+
+.focus-toolbar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  flex-wrap: wrap;
+}
+
+body.focus-mode .focus-toolbar { display: flex; }
+
+.focus-back-btn {
+  background: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-nav-group { display: flex; align-items: center; gap: 8px; }
+
+@media (min-width: 768px) {
+  .slide-hero::before {
+    top: -64px;
+    left: -34px;
+    width: 450px;
+    height: 450px;
+    opacity: 0.28;
+  }
+  .app-shell { max-width: 1120px; padding: 24px 28px 44px 28px; }
+  .slide-hero { padding: 20px 28px 18px; gap: 0; }
+  .hero-top { grid-template-columns: 1.24fr 0.76fr; gap: 20px; align-items: start; margin-bottom: 0; }
+  .hero-intro-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 270px; }
+  .hero-text { flex: 1 1 45%; max-width: 45%; align-self: center; padding-bottom: 14px; }
+  .hero-title { font-size: clamp(1.88rem, 2.55vw, 2.35rem); line-height: 1.13; margin-bottom: 12px; }
+  .hero-sub { font-size: clamp(0.92rem, 1.1vw, 1rem); max-width: 315px; margin-bottom: 18px; }
+  .swipe-cta { padding: 9px 18px; font-size: 0.86rem; }
+  .hero-people { position: relative; right: -10px; top: auto; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -36px; z-index: 3; }
+  .hero-people img { width: clamp(365px, 31vw, 415px); max-width: none; height: auto; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48)); }
+  .hero-video-panel { align-self: flex-start; margin-top: -4px; z-index: 4; }
+  .hero-video-slot { width: 100%; }
+  .hero-video-desc { font-size: 0.8rem; padding: 0 6px; }
+  .hero-bottom-split { display: flex; align-items: flex-end; justify-content: center; position: relative; min-height: 176px; margin-top: -18px; z-index: 2; }
+  .credit-box { position: relative; z-index: 5; min-width: 340px; max-width: 410px; padding: 13px 24px; background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1.5px solid rgba(255, 255, 255, 0.24); box-shadow: 0 12px 30px rgba(2, 6, 23, 0.62); }
+  .credit-box .title { font-size: 0.86rem; color: #f8fafc; margin-bottom: 4px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
+  .credit-box .title strong { color: #fde047; }
+  .credit-box .members { font-size: 0.79rem; color: #f1f5f9; line-height: 1.46; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
+  .credit-box .prodi { font-size: 0.82rem; font-weight: 800; color: #93c5fd; margin-top: 4px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
+  .building-side { position: absolute; bottom: -18px; width: 55%; height: 245px; margin-bottom: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .building-side.left { left: -24px; justify-content: flex-start; }
+  .building-side.right { right: -24px; justify-content: flex-end; }
+  .building-side img { max-width: none; max-height: none; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.16); transform-origin: center bottom; opacity: 0.44; filter: saturate(0.85) contrast(1.02) drop-shadow(0 8px 20px rgba(2, 6, 23, 0.28)); }
+  #cardsContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
+  .topic-card { margin-bottom: 0; height: 100%; }
+}
+
+@media (min-width: 1120px) {
+  .app-shell { max-width: 1200px; }
+  #cardsContainer { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Watch Tracker Telemetry Badge */
+.watch-telemetry-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-soft);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+/* Slide 4: Tanya Jawab AI */
+.slide-qa {
+  gap: 10px;
+  touch-action: pan-y;
+}
+
+.qa-controls-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qa-select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.qa-select:focus {
+  border-color: var(--accent);
+}
+
+.qa-prompt-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qa-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.qa-input:focus {
+  border-color: #60a5fa;
+}
+
+.qa-ask-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 11px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.qa-ask-btn:hover {
+  background: #1d4ed8;
+}
+
+.qa-ask-btn:active {
+  transform: scale(0.97);
+}
+
+.qa-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qa-chip {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.qa-chip:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.qa-answer-box {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 12px;
+  max-height: 225px;
+  overflow-y: auto;
+  display: grid;
+  gap: 9px;
+  touch-action: pan-y;
+}
+
+.qa-placeholder {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.48;
+}
+
+.qa-result-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 6px;
+}
+
+.qa-result-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.qa-result-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.qa-result-body {
+  font-size: 12px;
+  color: var(--text-sec);
+  line-height: 1.5;
+}
+
+.qa-result-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.qa-mini-btn {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.qa-mini-btn:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+
+/* Pintasan AI Eksternal & Pencarian Google Luas di Slide 4 */
+.ext-ai-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.ext-ai-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-tile);
+  color: var(--text);
+  text-decoration: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.ext-ai-btn:hover {
+  border-color: #60a5fa;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.ext-ai-btn:active {
+  transform: scale(0.98);
+}
+
+.ext-ai-gemini {
+  border-color: rgba(96, 165, 250, 0.45);
+}
+
+.ext-ai-badge {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(37, 99, 235, 0.22);
+  color: #93c5fd;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+}
+
+.ext-ai-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.ext-ai-copy strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.ext-ai-copy small {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qa-google-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.qa-google-link:hover {
+  background: #1d4ed8;
+}
+
+/* Kategori Mata Kuliah di Beranda */
+.course-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 10px 2px;
+  margin-bottom: 4px;
+}
+
+.course-category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.course-cat-pill {
+  flex: 0 0 auto;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.course-cat-pill:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.course-cat-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.qa-slide-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.qa-explore-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid rgba(165, 180, 252, 0.35);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.qa-explore-slide-btn:hover {
+  background: var(--accent-hover);
+}
+
+.qa-explore-slide-btn:active {
+  transform: scale(0.97);
+}
+
+.qa-back-slide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-tile);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 13px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.qa-back-slide-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+
+.qa-back-slide-btn:active {
+  transform: scale(0.97);
+}
 

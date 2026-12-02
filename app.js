@@ -1178,11 +1178,68 @@ document.querySelectorAll(".course-cat-pill").forEach(pill => {
   });
 });
 
-// Mesin Tanya Jawab AI Berbasis Materi Kurasi (data.js + Video Custom)
+// Pintasan AI Eksternal & Pencarian Google Luas di Slide 4
 const qaCourseFilter = document.getElementById("qaCourseFilter");
 const qaQuestionInput = document.getElementById("qaQuestionInput");
 const qaAskBtn = document.getElementById("qaAskBtn");
 const qaAnswerBox = document.getElementById("qaAnswerBox");
+const qaQuickChipsBox = document.getElementById("qaQuickChips");
+const copyPromptForAiBtn = document.getElementById("copyPromptForAiBtn");
+
+const COURSE_QUICK_CHIPS = {
+  all: [
+    { q: "hukum ohm dan kirchhoff", label: "Hukum Ohm & KCL/KVL" },
+    { q: "limit fungsi dan turunan", label: "Limit & Turunan" },
+    { q: "sel volta redoks elektrolisis baterai", label: "Sel Volta & Redoks" },
+    { q: "percabangan perulangan algoritma python", label: "Algoritma & Loop Python" },
+    { q: "eyd kalimat efektif", label: "EYD V & Kalimat Efektif" }
+  ],
+  "Dasar Teknik Elektro": [
+    { q: "hukum ohm tegangan arus hambatan", label: "Hukum Ohm & Tegangan" },
+    { q: "hukum kirchhoff kcl kvl rangkaian", label: "Kirchhoff (KCL & KVL)" },
+    { q: "resistor seri paralel daya listrik", label: "Resistor & Daya Listrik" }
+  ],
+  "Kalkulus Dasar": [
+    { q: "limit fungsi pendekatan kontinu", label: "Limit Fungsi" },
+    { q: "turunan diferensial laju perubahan", label: "Turunan & Laju Perubahan" },
+    { q: "nilai mutlak pertidaksamaan", label: "Nilai Mutlak & Pertidaksamaan" }
+  ],
+  "Fisika": [
+    { q: "besaran vektor resultan arah", label: "Besaran Vektor" },
+    { q: "hukum coulomb medan listrik", label: "Coulomb & Medan Listrik" },
+    { q: "hukum gauss fluks elektrostatis", label: "Hukum Gauss & Fluks" }
+  ],
+  "Aljabar Linear": [
+    { q: "matriks baris kolom transpos", label: "Operasi Matriks" },
+    { q: "sistem persamaan linear spl", label: "Sistem Persamaan Linear" },
+    { q: "eliminasi gauss jordan", label: "Eliminasi Gauss-Jordan" }
+  ],
+  "Kimia": [
+    { q: "sel volta potensial sel baterai", label: "Sel Volta & Baterai" },
+    { q: "reaksi redoks oksidasi reduksi", label: "Reaksi Redoks" },
+    { q: "elektrolisis sel elektrokimia", label: "Elektrolisis" }
+  ],
+  "Pemrograman Dasar": [
+    { q: "algoritma flowchart langkah logis", label: "Algoritma & Flowchart" },
+    { q: "variabel tipe data python", label: "Variabel & Tipe Data" },
+    { q: "percabangan perulangan loop python", label: "Percabangan & Loop Python" }
+  ],
+  "Basic English for International Communication (BEIC)": [
+    { q: "academic vocabulary komunikasi ilmiah", label: "Academic Vocabulary" },
+    { q: "presentation clarity coherence", label: "Clarity & Presentation" },
+    { q: "tenses grammar communication", label: "Grammar & Communication" }
+  ],
+  "Bahasa Indonesia": [
+    { q: "eyd ejaan tanda baca baku", label: "EYD V & Ejaan Baku" },
+    { q: "kalimat efektif koherensi", label: "Kalimat Efektif" },
+    { q: "paragraf gagasan utama", label: "Struktur Paragraf" }
+  ],
+  "Pendidikan Kewarganegaraan (PKn)": [
+    { q: "konstitusi uud hak kewajiban", label: "Konstitusi & UUD" },
+    { q: "identitas nasional integrasi", label: "Identitas Nasional" },
+    { q: "demokrasi pancasila warga negara", label: "Demokrasi & Pancasila" }
+  ]
+};
 
 function escapeQaHtml(str) {
   return String(str ?? "")
@@ -1193,142 +1250,97 @@ function escapeQaHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function buildAnswerFromTopic(item, rawQuery) {
-  const terms = Array.isArray(item.glossary) ? item.glossary : [];
-  const qTokens = (rawQuery || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter(t => t.length >= 2);
-
-  const matchedTerm = terms.find(g => {
-    const hay = `${g.term || ""} ${g.def || ""}`.toLowerCase();
-    return qTokens.some(tok => hay.includes(tok));
-  }) || terms[0];
-
-  const termSnippet = matchedTerm
-    ? ` Istilah kunci: <b>${escapeQaHtml(matchedTerm.term)}</b> — ${escapeQaHtml(matchedTerm.def)}`
-    : "";
-
-  return `${escapeQaHtml(item.summary || "")}${termSnippet}`;
+function buildGoogleSearchQuery(topicText, courseValue) {
+  const cleanTopic = (topicText || "").trim();
+  const cleanCourse = courseValue && courseValue !== "all" ? courseValue.split("(")[0].trim() : "";
+  if (cleanTopic && cleanCourse) {
+    return `${cleanCourse} ${cleanTopic}`;
+  }
+  if (cleanTopic) {
+    return `${cleanTopic} kuliah`;
+  }
+  if (cleanCourse) {
+    return `${cleanCourse} materi kuliah penjelasan contoh soal`;
+  }
+  return "materi kuliah teknik elektro penjelasan contoh soal";
 }
 
-function runQaSearch(overrideQuery) {
-  if (!qaAnswerBox) return;
-  const rawQ = (typeof overrideQuery === "string" ? overrideQuery : (qaQuestionInput?.value || "")).trim();
-  const selectedCourse = qaCourseFilter ? qaCourseFilter.value : "all";
-  const allModules = getAllModules();
-
-  const pool = allModules.filter(m => selectedCourse === "all" || m.course === selectedCourse);
-  const qLower = rawQ.toLowerCase();
-  const tokens = qLower
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter(t => t.length >= 2 && !["apa", "itu", "yang", "dan", "di", "ke", "dari", "untuk", "bagaimana", "jelaskan", "tentang"].includes(t));
-
-  let scored = pool.map(item => {
-    const gText = (item.glossary || []).map(g => `${g.term} ${g.def}`).join(" ").toLowerCase();
-    const titleL = (item.title || "").toLowerCase();
-    const sumL = (item.summary || "").toLowerCase();
-    const courseL = (item.course || "").toLowerCase();
-    const combined = `${titleL} ${sumL} ${gText} ${courseL}`;
-
-    let score = 0;
-    if (!qLower) {
-      score = 1;
-    } else {
-      if (combined.includes(qLower)) score += 12;
-      if (matchesCourseAlias(item.course, qLower)) score += 6;
-      tokens.forEach(tok => {
-        if (titleL.includes(tok)) score += 5;
-        if (gText.includes(tok)) score += 4;
-        if (sumL.includes(tok)) score += 3;
-        if (courseL.includes(tok) || matchesCourseAlias(item.course, tok)) score += 2;
-      });
-    }
-    return { item, score };
-  });
-
-  if (qLower) {
-    scored = scored.filter(entry => entry.score > 0).sort((a, b) => b.score - a.score);
-  }
-
-  const topMatches = scored.slice(0, 3).map(entry => entry.item);
-
-  if (!topMatches.length) {
-    const queryText = rawQ || "topik tersebut";
+function openGoogleBroadSearch(topicText, courseValue) {
+  const queryStr = buildGoogleSearchQuery(topicText, courseValue);
+  const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(queryStr)}`;
+  window.open(googleUrl, "_blank", "noopener,noreferrer");
+  if (qaAnswerBox) {
     qaAnswerBox.innerHTML = `
       <div class="qa-result-card">
         <div class="qa-result-meta">
-          <span>TIDAK DITEMUKAN DI MATERI KURASI</span>
+          <span>PENCARIAN GOOGLE DIBUKA</span>
+          <span>${escapeQaHtml(courseValue && courseValue !== "all" ? courseValue : "Semua Matkul")}</span>
         </div>
-        <div class="qa-result-title">Belum ada topik cocok untuk "${escapeQaHtml(queryText)}"</div>
+        <div class="qa-result-title">Kueri: "${escapeQaHtml(queryStr)}"</div>
         <div class="qa-result-body">
-          Coba gunakan kata kunci lain seperti <b>ohm</b>, <b>kirchhoff</b>, <b>limit</b>, <b>turunan</b>, <b>redoks</b>, <b>python</b>, atau <b>eyd</b>, atau ganti filter mata kuliah di atas.
+          Hasil pencarian topik luas dibuka di tab Google baru. Jika tab terblokir oleh browser, klik tombol di bawah ini.
+        </div>
+        <div class="qa-result-actions">
+          <a href="${escapeQaHtml(googleUrl)}" target="_blank" rel="noopener noreferrer" class="qa-google-link">Buka Hasil di Google</a>
         </div>
       </div>
     `;
-    return;
   }
-
-  qaAnswerBox.innerHTML = topMatches.map(item => `
-    <div class="qa-result-card">
-      <div class="qa-result-meta">
-        <span>${escapeQaHtml(item.course)}</span>
-        <span>${escapeQaHtml(item.week || "")}</span>
-      </div>
-      <div class="qa-result-title">${escapeQaHtml(item.title)}</div>
-      <div class="qa-result-body">${buildAnswerFromTopic(item, qLower)}</div>
-      <div class="qa-result-actions">
-        <button type="button" class="qa-mini-btn" onclick="openTopicFromQa('${escapeQaHtml(item.id)}', false)">Buka Topik</button>
-        <button type="button" class="qa-mini-btn" onclick="openTopicFromQa('${escapeQaHtml(item.id)}', true)">Putar Video</button>
-      </div>
-    </div>
-  `).join("");
 }
 
-window.openTopicFromQa = function(topicId, playVideo) {
-  if (playVideo) {
-    activeVideoModuleId = topicId;
-    videoDockedInCard = true;
-    openPanels[topicId] = "video";
-  }
-  if (typeof window.focusSingleTopic === "function") {
-    window.focusSingleTopic(topicId);
-  } else {
-    renderCards();
-    scrollToCardsSection();
-  }
-};
+function buildQuickChipsForCourse(courseValue) {
+  if (!qaQuickChipsBox) return;
+  const list = COURSE_QUICK_CHIPS[courseValue] || COURSE_QUICK_CHIPS.all;
+  qaQuickChipsBox.innerHTML = list.map(item =>
+    `<button type="button" class="qa-chip" data-q="${escapeQaHtml(item.q)}">${escapeQaHtml(item.label)}</button>`
+  ).join("");
+  qaQuickChipsBox.querySelectorAll(".qa-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const presetQ = chip.dataset.q || "";
+      if (qaQuestionInput) qaQuestionInput.value = presetQ;
+      openGoogleBroadSearch(presetQ, qaCourseFilter ? qaCourseFilter.value : "all");
+    });
+  });
+}
 
 if (qaAskBtn) {
-  qaAskBtn.addEventListener("click", () => runQaSearch());
+  qaAskBtn.addEventListener("click", () => {
+    openGoogleBroadSearch(qaQuestionInput?.value || "", qaCourseFilter ? qaCourseFilter.value : "all");
+  });
 }
 
 if (qaQuestionInput) {
   qaQuestionInput.addEventListener("keydown", e => {
     if (e.key === "Enter") {
       e.preventDefault();
-      runQaSearch();
+      openGoogleBroadSearch(qaQuestionInput.value || "", qaCourseFilter ? qaCourseFilter.value : "all");
     }
   });
 }
 
 if (qaCourseFilter) {
   qaCourseFilter.addEventListener("change", () => {
-    if (qaQuestionInput && qaQuestionInput.value.trim()) {
-      runQaSearch();
+    const chosenCourse = qaCourseFilter.value || "all";
+    buildQuickChipsForCourse(chosenCourse);
+  });
+}
+
+if (copyPromptForAiBtn) {
+  copyPromptForAiBtn.addEventListener("click", () => {
+    const topicText = (qaQuestionInput?.value || "").trim() || "konsep utama pertemuan ini";
+    const courseVal = qaCourseFilter && qaCourseFilter.value !== "all" ? qaCourseFilter.value : "mata kuliah";
+    const promptText = `Jelaskan secara jelas dan ringkas mengenai "${topicText}" pada ${courseVal}, sertakan definisi, rumus/kaidah penting, dan 1 contoh penerapan.`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promptText).then(() => {
+        showToast("Prompt disalin! Siap ditempel ke Gemini / AI lain");
+      }).catch(() => {
+        showToast("Gagal menyalin otomatis");
+      });
     }
   });
 }
 
-document.querySelectorAll(".qa-chip").forEach(chip => {
-  chip.addEventListener("click", () => {
-    const presetQ = chip.dataset.q || "";
-    if (qaQuestionInput) qaQuestionInput.value = presetQ;
-    runQaSearch(presetQ);
-  });
-});
+buildQuickChipsForCourse(qaCourseFilter ? qaCourseFilter.value : "all");
 
 // Salin Bukti Rekap Tontonan Video
 const copyWatchProofBtn = document.getElementById("copyWatchProofBtn");
