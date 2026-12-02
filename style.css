@@ -348,7 +348,6 @@ svg.ic-lg {
   flex: 0 0 100%;
   width: 100%;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
   border-radius: var(--radius-xl);
   padding: 20px;
   position: relative;
@@ -637,35 +636,34 @@ body.light-mode .slide-hero {
 .building-side {
   display: flex;
   align-items: flex-end;
-  overflow: hidden;
-  border-radius: 12px;
+  overflow: visible;
+  border-radius: 0;
   position: relative;
-  background: rgba(15, 23, 42, 0.35);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .building-side.left { grid-area: left; justify-content: flex-start; }
 .building-side.right { grid-area: right; justify-content: flex-end; }
 
 .building-side::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(23, 28, 66, 0.62) 0%,
-    rgba(23, 28, 66, 0.12) 48%,
-    rgba(15, 18, 41, 0.52) 100%
-  );
+  content: none;
+  display: none;
 }
 
 .building-side img {
-  width: 100%;
+  width: auto;
   max-width: 100%;
-  height: 68px;
-  object-fit: cover;
-  object-position: center;
-  opacity: 0.88;
+  max-height: 82px;
+  height: auto;
+  object-fit: contain;
+  object-position: center bottom;
+  opacity: 0.96;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: none;
 }
 
 .slide-header {
@@ -1305,13 +1303,13 @@ body.focus-mode .focus-toolbar { display: flex; }
   .hero-sub { font-size: clamp(0.92rem, 1.1vw, 1rem); max-width: 320px; margin-bottom: 18px; }
   .swipe-cta { padding: 9px 18px; font-size: 0.86rem; }
   .hero-people { position: relative; right: -4px; top: auto; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -18px; }
-  .hero-people img { width: clamp(305px, 26vw, 345px); max-width: none; height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42)); }
+  .hero-people img { width: clamp(305px, 26vw, 345px); max-width: none; height: auto; filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.42)); }
   .hero-bottom-split { grid-template-columns: 1fr auto 1fr; grid-template-areas: "left credit right"; align-items: end; gap: 14px; }
   .credit-box { min-width: 310px; padding: 12px 22px; }
   .credit-box .title { font-size: 0.85rem; margin-bottom: 4px; }
   .credit-box .members { font-size: 0.78rem; line-height: 1.45; }
   .credit-box .prodi { font-size: 0.8rem; margin-top: 4px; }
-  .building-side img { max-width: 340px; height: 118px; opacity: 0.9; }
+  .building-side img { max-width: 340px; max-height: 124px; width: auto; height: auto; object-fit: contain; opacity: 0.96; filter: none; }
   #cardsContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
   .topic-card { margin-bottom: 0; height: 100%; }
 }
@@ -1342,52 +1340,7 @@ body.focus-mode .focus-toolbar { display: flex; }
 /* Slide 4: Tanya Jawab AI */
 .slide-qa {
   gap: 10px;
-}
-
-.slide-qa,
-.slide-qa * {
-  touch-action: pan-y pinch-zoom;
-}
-
-.qa-header-nav {
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.qa-nav-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.qa-nav-btn {
-  background: var(--surface-tile);
-  color: var(--text-sec);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  line-height: 1.2;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.qa-nav-btn:hover {
-  border-color: #60a5fa;
-  color: #93c5fd;
-  background: rgba(37, 99, 235, 0.12);
-}
-
-.qa-nav-btn:active {
-  transform: scale(0.96);
-}
-
-.qa-nav-ghost {
-  background: transparent;
-  color: var(--text-muted);
+  touch-action: pan-y;
 }
 
 .qa-controls-row {
@@ -1593,55 +1546,4 @@ body.focus-mode .focus-toolbar { display: flex; }
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
-}
-/* === TAMBAHAN HILANGKAN FRAME GEDUNG & GRADASI HERO === */
-#heroSlide,
-.slide-hero {
-  position: relative;
-  overflow: hidden;
-}
-
-img[src*="UNPAM_logo1"] {
-  position: absolute;
-  top: 50%;
-  left: 55%;
-  right: auto;
-  width: 420px;
-  max-width: 85%;
-  height: auto;
-  transform: translate(-50%, -50%);
-  opacity: 0.22;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-bottom-split,
-.building-side,
-.building-side.left,
-.building-side.right {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-}
-
-.building-side img,
-.building-side.left img,
-.building-side.right img {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
-  -webkit-mask-image:
-    linear-gradient(to bottom, rgba(0,0,0,1) 52%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0) 100%),
-    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to bottom, rgba(0,0,0,1) 52%, rgba(0,0,0,0.55) 78%, rgba(0,0,0,0) 100%),
-    linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 8%, rgba(0,0,0,1) 92%, rgba(0,0,0,0) 100%);
-  mask-composite: intersect;
 }
