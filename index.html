@@ -120,12 +120,20 @@
             <div class="hero-text">
               <h1 class="hero-title">Mulai Petualangan Belajarmu!</h1>
               <p class="hero-sub">Materi kuliah Teknik Elektro UNPAM terkurasi simpel &amp; praktis.</p>
-              <button type="button" class="swipe-cta" id="goToCoursesBtn">
-                Panduan Web
-                <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"/>
-                </svg>
-              </button>
+              <div class="hero-cta-stack">
+                <button type="button" class="swipe-cta" id="goToCoursesBtn">
+                  Panduan Web
+                  <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+                <button type="button" class="swipe-cta swipe-cta-blue" id="goToQaSlideBtn">
+                  Tanya Jawab AI
+                  <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="hero-people">
               <img
@@ -274,12 +282,55 @@
         </div>
       </div>
 
+      <!-- Slide 4: Tanya Jawab AI Berbasis Materi Kurasi -->
+      <div class="carousel-slide slide-subjects slide-qa" id="qaSlide">
+        <div class="slide-header">
+          <h3>Tanya Jawab AI Materi Kuliah</h3>
+          <span>Jawaban dari Ringkasan, Glosarium &amp; Video Kurasi</span>
+        </div>
+
+        <div class="qa-controls-row">
+          <select id="qaCourseFilter" class="qa-select" aria-label="Filter Mata Kuliah Tanya Jawab">
+            <option value="all">Semua Mata Kuliah (9 Matkul)</option>
+            <option value="Dasar Teknik Elektro">Dasar Teknik Elektro</option>
+            <option value="Kalkulus Dasar">Kalkulus Dasar</option>
+            <option value="Fisika">Fisika</option>
+            <option value="Aljabar Linear">Aljabar Linear</option>
+            <option value="Kimia">Kimia</option>
+            <option value="Pemrograman Dasar">Pemrograman Dasar</option>
+            <option value="Basic English for International Communication (BEIC)">Basic English (BEIC)</option>
+            <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+            <option value="Pendidikan Kewarganegaraan (PKn)">Pendidikan Kewarganegaraan (PKn)</option>
+          </select>
+        </div>
+
+        <div class="qa-prompt-bar">
+          <input type="text" id="qaQuestionInput" class="qa-input" placeholder="Tanya konsep, rumus, istilah, atau matkul (misal: hukum ohm, sel volta, EYD V)...">
+          <button type="button" class="qa-ask-btn" id="qaAskBtn">Tanya</button>
+        </div>
+
+        <div class="qa-quick-chips" id="qaQuickChips" role="group" aria-label="Pertanyaan Cepat">
+          <button type="button" class="qa-chip" data-q="hukum ohm dan kirchhoff">Hukum Ohm &amp; KCL/KVL</button>
+          <button type="button" class="qa-chip" data-q="limit fungsi dan turunan">Limit &amp; Turunan</button>
+          <button type="button" class="qa-chip" data-q="sel volta redoks elektrolisis baterai">Sel Volta &amp; Redoks</button>
+          <button type="button" class="qa-chip" data-q="percabangan perulangan algoritma python">Algoritma &amp; Loop Python</button>
+          <button type="button" class="qa-chip" data-q="eyd kalimat efektif">EYD V &amp; Kalimat Efektif</button>
+        </div>
+
+        <div class="qa-answer-box" id="qaAnswerBox" aria-live="polite">
+          <div class="qa-placeholder">
+            Ketik pertanyaan di atas atau ketuk salah satu topik cepat untuk mencari jawaban ringkas beserta tautan topik &amp; video terkait.
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <div class="carousel-dots" id="carouselDots">
       <button type="button" class="dot-btn active" data-slide="0" aria-label="Slide 1"></button>
       <button type="button" class="dot-btn" data-slide="1" aria-label="Slide 2"></button>
       <button type="button" class="dot-btn" data-slide="2" aria-label="Slide 3"></button>
+      <button type="button" class="dot-btn" data-slide="3" aria-label="Slide 4 Tanya Jawab AI"></button>
     </div>
   </section>
 
@@ -395,10 +446,23 @@
     </div>
   </section>
 
-  <!-- 3. Topic List Header -->
+  <!-- 3. Topic List Header & Kategori Mata Kuliah -->
+  <div class="course-category-bar" id="courseCategoryBar" role="tablist" aria-label="Kategori Mata Kuliah">
+    <button type="button" class="course-cat-pill active" data-cat-course="all">Semua Matkul</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Kalkulus Dasar">Kalkulus Dasar</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Fisika">Fisika</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Aljabar Linear">Aljabar Linear</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Kimia">Kimia</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Pemrograman Dasar">Pemrograman Dasar</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Basic English for International Communication (BEIC)">BEIC</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Bahasa Indonesia">Bahasa Indonesia</button>
+    <button type="button" class="course-cat-pill" data-cat-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
+  </div>
+
   <div class="section-head" id="topikSectionHead">
     <h2>Topik Pembelajaran</h2>
-    <span class="filter-badge" id="activeFilterLabel">Semua (18 Topik)</span>
+    <span class="filter-badge" id="activeFilterLabel">Semua (22 Topik)</span>
   </div>
 
   <!-- Toolbar Mode Fokus 1 Topik -->
@@ -440,7 +504,7 @@
 
 <!-- 5. Floating Bottom Dock -->
 <div class="bottom-dock">
-  <div class="progress-pill">Progres: <span id="progressText">0 / 18</span> Selesai</div>
+  <div class="progress-pill">Progres: <span id="progressText">0 / 22</span> Selesai</div>
   <button type="button" class="test-btn" id="openModalBtn">
     <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M9 11l3 3L22 4"/>
@@ -575,4 +639,5 @@
 <script type="module" src="./group-tugas.js"></script>
 </body>
 </html>
+
 

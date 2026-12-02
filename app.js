@@ -185,173 +185,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     onAuthStateChanged(auth, user => {
       currentUser = user;
     
-  window.focusSingleTopic = function(id) {
-    focusedTopicId = id;
-    if (!openPanels[id]) {
-      openPanels[id] = "summary";
-    }
-    renderCards();
-    scrollToCardsSection();
-  };
-
-  window.exitFocusMode = function() {
-    focusedTopicId = null;
-    renderCards();
-    scrollToCardsSection();
-  };
-
-  document.getElementById("exitFocusBtn").addEventListener("click", () => {
-    window.exitFocusMode();
-  });
-
-  document.getElementById("prevFocusBtn").addEventListener("click", () => {
-    const idx = visibleTopicIds.indexOf(focusedTopicId);
-    if (idx > 0) {
-      window.focusSingleTopic(visibleTopicIds[idx - 1]);
-    }
-  });
-
-  document.getElementById("nextFocusBtn").addEventListener("click", () => {
-    const idx = visibleTopicIds.indexOf(focusedTopicId);
-    if (idx >= 0 && idx < visibleTopicIds.length - 1) {
-      window.focusSingleTopic(visibleTopicIds[idx + 1]);
-    }
-  });
-
-  cardsContainer.addEventListener("click", e => {
-    if (!document.body.classList.contains("focus-mode")) {
-      const card = e.target.closest(".topic-card");
-      if (!card) return;
-      if (e.target.closest("button, a, iframe, .drawer, .tool-pills, .btn-wa-share, .del-custom-btn")) return;
-      const id = card.id.replace(/^card-/, "");
-      if (id) {
-        window.focusSingleTopic(id);
-      }
-    }
-  });
-
-
-  // Konfirmasi keamanan sebelum menghapus grup / video agar tidak terhapus tidak sengaja
-  document.addEventListener("click", function(e) {
-    const btn = e.target.closest("button, a, [role='button']");
-    if (!btn) return;
-    if (btn.dataset.confirmedDelete === "1") {
-      delete btn.dataset.confirmedDelete;
-      return;
-    }
-    const text = (btn.textContent || "").trim().toLowerCase();
-    const aria = (btn.getAttribute("aria-label") || btn.title || "").toLowerCase();
-    const cls = (btn.className || "").toString().toLowerCase();
-
-    const isGroupContext = Boolean(btn.closest("[id*='group'], [class*='group'], [id*='grup'], [class*='grup']"));
-    const isDeleteBtn =
-      cls.includes("del-custom-btn") ||
-      text === "hapus" ||
-      text === "hapus grup" ||
-      text === "hapus group" ||
-      aria.includes("hapus");
-
-    if (isDeleteBtn) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const promptMsg = isGroupContext
-        ? "Yakin menghapus group ini? Data tugas di dalamnya akan ikut terhapus."
-        : "Yakin ingin menghapus item ini?";
-      if (window.confirm(promptMsg)) {
-        btn.dataset.confirmedDelete = "1";
-        btn.click();
-      }
-    }
-  }, true);
-
-
-  // Dropdown 9 Mata Kuliah di Menu Pencarian
-  const searchCourseDropdown = document.getElementById("searchCourseDropdown");
-  const searchBoxEl = document.querySelector(".search-box");
-
-  function openSearchDropdown() {
-    if (searchCourseDropdown) {
-      searchCourseDropdown.classList.add("open");
-    }
-  }
-
-  function closeSearchDropdown() {
-    if (searchCourseDropdown) {
-      searchCourseDropdown.classList.remove("open");
-    }
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener("focus", () => {
-      if (!searchInput.value.trim()) {
-        openSearchDropdown();
-      }
-    });
-    searchInput.addEventListener("input", () => {
-      if (!searchInput.value.trim()) {
-        openSearchDropdown();
-      } else {
-        closeSearchDropdown();
-      }
-    });
-  }
-
-  document.querySelectorAll(".search-dd-item").forEach(itemBtn => {
-    itemBtn.addEventListener("click", () => {
-      const chosenCourse = itemBtn.dataset.ddCourse;
-      if (!chosenCourse) return;
-      document.querySelectorAll(".search-dd-item").forEach(b => b.classList.toggle("active", b === itemBtn));
-      closeSearchDropdown();
-      selectCourse(chosenCourse, true);
-    });
-  });
-
-  document.addEventListener("click", e => {
-    if (searchBoxEl && !searchBoxEl.contains(e.target)) {
-      closeSearchDropdown();
-    }
-  });
-
-  // Interaksi Panduan Slide 2 & Slide 3 (tanpa subyek orang pertama)
-  const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
-  const animeBubbleBtn = document.getElementById("animeBubbleBtn");
-  const khusnulLines = [
-    "Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.",
-    "Tips belajar efektif: buka tab Ringkasan atau Istilah saat video diputar agar pemutar tetap aktif di bagian atas layar."
-  ];
-  let khusnulIdx = 0;
-
-  function cycleKhusnulTip() {
-    khusnulIdx = (khusnulIdx + 1) % khusnulLines.length;
-    if (animeBubbleBtn) animeBubbleBtn.textContent = khusnulLines[khusnulIdx];
-  }
-
-  if (mascotKhusnulImg) mascotKhusnulImg.addEventListener("click", cycleKhusnulTip);
-  if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", cycleKhusnulTip);
-
-  const mascotStefanusImg = document.getElementById("mascotStefanusImg");
-  const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
-  const stefanusLines = [
-    "Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.",
-    "Tips produktivitas: gunakan label mata kuliah dan kategori tugas agar format salinan ke Google Tasks tersusun rapi."
-  ];
-  let stefanusIdx = 0;
-
-  function cycleStefanusTip() {
-    stefanusIdx = (stefanusIdx + 1) % stefanusLines.length;
-    if (stefanusBubbleBtn) stefanusBubbleBtn.textContent = stefanusLines[stefanusIdx];
-  }
-
-  if (mascotStefanusImg) mascotStefanusImg.addEventListener("click", cycleStefanusTip);
-  if (stefanusBubbleBtn) stefanusBubbleBtn.addEventListener("click", cycleStefanusTip);
-
-  const guideJumpTopikBtn = document.getElementById("guideJumpTopikBtn");
-  if (guideJumpTopikBtn) {
-    guideJumpTopikBtn.addEventListener("click", () => scrollToCardsSection());
-  }
-
   updateAuthUI();
-      renderCards();
     });
   }
 
@@ -717,6 +551,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     }
     document.querySelectorAll(".subj-tile").forEach(t => {
       t.classList.toggle("active", t.dataset.course === course);
+    });
+    document.querySelectorAll(".course-cat-pill").forEach(pill => {
+      pill.classList.toggle("active", pill.dataset.catCourse === course);
     });
     renderCards();
     if (shouldScroll) {
@@ -1149,7 +986,343 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
     navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
   });
 
+window.focusSingleTopic = function(id) {
+    focusedTopicId = id;
+    if (!openPanels[id]) {
+      openPanels[id] = "summary";
+    }
+    renderCards();
+    scrollToCardsSection();
+  };
+
+  window.exitFocusMode = function() {
+    focusedTopicId = null;
+    renderCards();
+    scrollToCardsSection();
+  };
+
+  document.getElementById("exitFocusBtn").addEventListener("click", () => {
+    window.exitFocusMode();
+  });
+
+  document.getElementById("prevFocusBtn").addEventListener("click", () => {
+    const idx = visibleTopicIds.indexOf(focusedTopicId);
+    if (idx > 0) {
+      window.focusSingleTopic(visibleTopicIds[idx - 1]);
+    }
+  });
+
+  document.getElementById("nextFocusBtn").addEventListener("click", () => {
+    const idx = visibleTopicIds.indexOf(focusedTopicId);
+    if (idx >= 0 && idx < visibleTopicIds.length - 1) {
+      window.focusSingleTopic(visibleTopicIds[idx + 1]);
+    }
+  });
+
+  cardsContainer.addEventListener("click", e => {
+    if (!document.body.classList.contains("focus-mode")) {
+      const card = e.target.closest(".topic-card");
+      if (!card) return;
+      if (e.target.closest("button, a, iframe, .drawer, .tool-pills, .btn-wa-share, .del-custom-btn")) return;
+      const id = card.id.replace(/^card-/, "");
+      if (id) {
+        window.focusSingleTopic(id);
+      }
+    }
+  });
+
+
+  // Konfirmasi keamanan sebelum menghapus grup / video agar tidak terhapus tidak sengaja
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button, a, [role='button']");
+    if (!btn) return;
+    if (btn.dataset.confirmedDelete === "1") {
+      delete btn.dataset.confirmedDelete;
+      return;
+    }
+    const text = (btn.textContent || "").trim().toLowerCase();
+    const aria = (btn.getAttribute("aria-label") || btn.title || "").toLowerCase();
+    const cls = (btn.className || "").toString().toLowerCase();
+
+    const isGroupContext = Boolean(btn.closest("[id*='group'], [class*='group'], [id*='grup'], [class*='grup']"));
+    const isDeleteBtn =
+      cls.includes("del-custom-btn") ||
+      text === "hapus" ||
+      text === "hapus grup" ||
+      text === "hapus group" ||
+      aria.includes("hapus");
+
+    if (isDeleteBtn) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const promptMsg = isGroupContext
+        ? "Yakin menghapus group ini? Data tugas di dalamnya akan ikut terhapus."
+        : "Yakin ingin menghapus item ini?";
+      if (window.confirm(promptMsg)) {
+        btn.dataset.confirmedDelete = "1";
+        btn.click();
+      }
+    }
+  }, true);
+
+
+  // Dropdown 9 Mata Kuliah di Menu Pencarian
+  const searchCourseDropdown = document.getElementById("searchCourseDropdown");
+  const searchBoxEl = document.querySelector(".search-box");
+
+  function openSearchDropdown() {
+    if (searchCourseDropdown) {
+      searchCourseDropdown.classList.add("open");
+    }
+  }
+
+  function closeSearchDropdown() {
+    if (searchCourseDropdown) {
+      searchCourseDropdown.classList.remove("open");
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("focus", () => {
+      if (!searchInput.value.trim()) {
+        openSearchDropdown();
+      }
+    });
+    searchInput.addEventListener("input", () => {
+      if (!searchInput.value.trim()) {
+        openSearchDropdown();
+      } else {
+        closeSearchDropdown();
+      }
+    });
+  }
+
+  document.querySelectorAll(".search-dd-item").forEach(itemBtn => {
+    itemBtn.addEventListener("click", () => {
+      const chosenCourse = itemBtn.dataset.ddCourse;
+      if (!chosenCourse) return;
+      document.querySelectorAll(".search-dd-item").forEach(b => b.classList.toggle("active", b === itemBtn));
+      closeSearchDropdown();
+      selectCourse(chosenCourse, true);
+    });
+  });
+
+  document.addEventListener("click", e => {
+    if (searchBoxEl && !searchBoxEl.contains(e.target)) {
+      closeSearchDropdown();
+    }
+  });
+
+  // Interaksi Panduan Slide 2 & Slide 3 (tanpa subyek orang pertama)
+  const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
+  const animeBubbleBtn = document.getElementById("animeBubbleBtn");
+  const khusnulLines = [
+    "Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.",
+    "Tips belajar efektif: buka tab Ringkasan atau Istilah saat video diputar agar pemutar tetap aktif di bagian atas layar."
+  ];
+  let khusnulIdx = 0;
+
+  function cycleKhusnulTip() {
+    khusnulIdx = (khusnulIdx + 1) % khusnulLines.length;
+    if (animeBubbleBtn) animeBubbleBtn.textContent = khusnulLines[khusnulIdx];
+  }
+
+  if (mascotKhusnulImg) mascotKhusnulImg.addEventListener("click", cycleKhusnulTip);
+  if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", cycleKhusnulTip);
+
+  const mascotStefanusImg = document.getElementById("mascotStefanusImg");
+  const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
+  const stefanusLines = [
+    "Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.",
+    "Tips produktivitas: gunakan label mata kuliah dan kategori tugas agar format salinan ke Google Tasks tersusun rapi."
+  ];
+  let stefanusIdx = 0;
+
+  function cycleStefanusTip() {
+    stefanusIdx = (stefanusIdx + 1) % stefanusLines.length;
+    if (stefanusBubbleBtn) stefanusBubbleBtn.textContent = stefanusLines[stefanusIdx];
+  }
+
+  if (mascotStefanusImg) mascotStefanusImg.addEventListener("click", cycleStefanusTip);
+  if (stefanusBubbleBtn) stefanusBubbleBtn.addEventListener("click", cycleStefanusTip);
+
+  const guideJumpTopikBtn = document.getElementById("guideJumpTopikBtn");
+  if (guideJumpTopikBtn) {
+    guideJumpTopikBtn.addEventListener("click", () => scrollToCardsSection());
+  }
+
+
+  // Navigasi tombol biru ke Slide 4 (Tanya Jawab AI)
+  const goToQaSlideBtn = document.getElementById("goToQaSlideBtn");
+  if (goToQaSlideBtn && carouselTrack) {
+    goToQaSlideBtn.addEventListener("click", () => {
+      carouselTrack.scrollTo({ left: 3 * carouselTrack.clientWidth, behavior: "smooth" });
+    });
+  }
+
+  // Filter kategori mata kuliah di beranda
+  document.querySelectorAll(".course-cat-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      const chosenCat = pill.dataset.catCourse || "all";
+      selectCourse(chosenCat, chosenCat !== "all");
+    });
+  });
+
+  // Mesin Tanya Jawab AI Berbasis Materi Kurasi (data.js + Video Custom)
+  const qaCourseFilter = document.getElementById("qaCourseFilter");
+  const qaQuestionInput = document.getElementById("qaQuestionInput");
+  const qaAskBtn = document.getElementById("qaAskBtn");
+  const qaAnswerBox = document.getElementById("qaAnswerBox");
+
+  function escapeQaHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function buildAnswerFromTopic(item, rawQuery) {
+    const terms = Array.isArray(item.glossary) ? item.glossary : [];
+    const qTokens = (rawQuery || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(t => t.length >= 2);
+
+    const matchedTerm = terms.find(g => {
+      const hay = `${g.term || ""} ${g.def || ""}`.toLowerCase();
+      return qTokens.some(tok => hay.includes(tok));
+    }) || terms[0];
+
+    const termSnippet = matchedTerm
+      ? ` Istilah kunci: <b>${escapeQaHtml(matchedTerm.term)}</b> — ${escapeQaHtml(matchedTerm.def)}`
+      : "";
+
+    return `${escapeQaHtml(item.summary || "")}${termSnippet}`;
+  }
+
+  function runQaSearch(overrideQuery) {
+    if (!qaAnswerBox) return;
+    const rawQ = (typeof overrideQuery === "string" ? overrideQuery : (qaQuestionInput?.value || "")).trim();
+    const selectedCourse = qaCourseFilter ? qaCourseFilter.value : "all";
+    const allModules = getAllModules();
+
+    const pool = allModules.filter(m => selectedCourse === "all" || m.course === selectedCourse);
+    const qLower = rawQ.toLowerCase();
+    const tokens = qLower
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(t => t.length >= 2 && !["apa", "itu", "yang", "dan", "di", "ke", "dari", "untuk", "bagaimana", "jelaskan", "tentang"].includes(t));
+
+    let scored = pool.map(item => {
+      const gText = (item.glossary || []).map(g => `${g.term} ${g.def}`).join(" ").toLowerCase();
+      const titleL = (item.title || "").toLowerCase();
+      const sumL = (item.summary || "").toLowerCase();
+      const courseL = (item.course || "").toLowerCase();
+      const combined = `${titleL} ${sumL} ${gText} ${courseL}`;
+
+      let score = 0;
+      if (!qLower) {
+        score = 1;
+      } else {
+        if (combined.includes(qLower)) score += 12;
+        if (matchesCourseAlias(item.course, qLower)) score += 6;
+        tokens.forEach(tok => {
+          if (titleL.includes(tok)) score += 5;
+          if (gText.includes(tok)) score += 4;
+          if (sumL.includes(tok)) score += 3;
+          if (courseL.includes(tok) || matchesCourseAlias(item.course, tok)) score += 2;
+        });
+      }
+      return { item, score };
+    });
+
+    if (qLower) {
+      scored = scored.filter(entry => entry.score > 0).sort((a, b) => b.score - a.score);
+    }
+
+    const topMatches = scored.slice(0, 3).map(entry => entry.item);
+
+    if (!topMatches.length) {
+      const queryText = rawQ || "topik tersebut";
+      qaAnswerBox.innerHTML = `
+        <div class="qa-result-card">
+          <div class="qa-result-meta">
+            <span>TIDAK DITEMUKAN DI MATERI KURASI</span>
+          </div>
+          <div class="qa-result-title">Belum ada topik cocok untuk "${escapeQaHtml(queryText)}"</div>
+          <div class="qa-result-body">
+            Coba gunakan kata kunci lain seperti <b>ohm</b>, <b>kirchhoff</b>, <b>limit</b>, <b>turunan</b>, <b>redoks</b>, <b>python</b>, atau <b>eyd</b>, atau ganti filter mata kuliah di atas.
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    qaAnswerBox.innerHTML = topMatches.map(item => `
+      <div class="qa-result-card">
+        <div class="qa-result-meta">
+          <span>${escapeQaHtml(item.course)}</span>
+          <span>${escapeQaHtml(item.week || "")}</span>
+        </div>
+        <div class="qa-result-title">${escapeQaHtml(item.title)}</div>
+        <div class="qa-result-body">${buildAnswerFromTopic(item, qLower)}</div>
+        <div class="qa-result-actions">
+          <button type="button" class="qa-mini-btn" onclick="openTopicFromQa('${escapeQaHtml(item.id)}', false)">Buka Topik</button>
+          <button type="button" class="qa-mini-btn" onclick="openTopicFromQa('${escapeQaHtml(item.id)}', true)">Putar Video</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.openTopicFromQa = function(topicId, playVideo) {
+    if (playVideo) {
+      activeVideoModuleId = topicId;
+      videoDockedInCard = true;
+      openPanels[topicId] = "video";
+    }
+    if (typeof window.focusSingleTopic === "function") {
+      window.focusSingleTopic(topicId);
+    } else {
+      renderCards();
+      scrollToCardsSection();
+    }
+  };
+
+  if (qaAskBtn) {
+    qaAskBtn.addEventListener("click", () => runQaSearch());
+  }
+
+  if (qaQuestionInput) {
+    qaQuestionInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runQaSearch();
+      }
+    });
+  }
+
+  if (qaCourseFilter) {
+    qaCourseFilter.addEventListener("change", () => {
+      if (qaQuestionInput && qaQuestionInput.value.trim()) {
+        runQaSearch();
+      }
+    });
+  }
+
+  document.querySelectorAll(".qa-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const presetQ = chip.dataset.q || "";
+      if (qaQuestionInput) qaQuestionInput.value = presetQ;
+      runQaSearch(presetQ);
+    });
+  });
+
+
   updateAuthUI();
   updateProgress();
   renderCards();
+
 

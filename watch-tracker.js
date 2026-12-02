@@ -320,8 +320,11 @@
   }
 
   function findModuleMetaByYtId(ytId) {
-    if (Array.isArray(window.KULIAH_DATA_PEMBELAJARAN)) {
-      const found = window.KULIAH_DATA_PEMBELAJARAN.find((m) => m.ytId === ytId);
+    const sourceList = Array.isArray(window.KULIAH_DATA_PEMBELAJARAN)
+      ? window.KULIAH_DATA_PEMBELAJARAN
+      : (typeof TOPIK_PEMBELAJARAN !== "undefined" && Array.isArray(TOPIK_PEMBELAJARAN) ? TOPIK_PEMBELAJARAN : []);
+    if (sourceList.length) {
+      const found = sourceList.find((m) => m.ytId === ytId);
       if (found) {
         return { moduleId: found.id, ytId: found.ytId, title: found.title, course: found.course };
       }
@@ -572,5 +575,6 @@
     renderHistorySummaryPanel
   };
 })();
+
 
 

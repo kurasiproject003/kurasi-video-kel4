@@ -454,8 +454,25 @@ body.light-mode .slide-hero {
   transition: transform 0.16s ease, background-color 0.16s ease;
 }
 
+.hero-cta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .swipe-cta:hover { background: rgba(15, 23, 42, 0.94); }
 .swipe-cta:active { transform: scale(0.96); }
+
+.swipe-cta-blue {
+  border-color: rgba(96, 165, 250, 0.65);
+  background: rgba(29, 78, 216, 0.82);
+  color: #dbeafe;
+}
+
+.swipe-cta-blue:hover {
+  background: rgba(37, 99, 235, 0.94);
+}
 
 .hero-people {
   position: absolute;
@@ -1319,5 +1336,217 @@ body.focus-mode .focus-toolbar { display: flex; }
   color: var(--accent-text);
   background: var(--accent-soft);
   border: 1px solid rgba(99, 102, 241, 0.25);
+}
+
+
+/* Slide 4: Tanya Jawab AI */
+.slide-qa {
+  gap: 10px;
+  touch-action: pan-y;
+}
+
+.qa-controls-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.qa-select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+}
+
+.qa-select:focus {
+  border-color: var(--accent);
+}
+
+.qa-prompt-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.qa-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface-sub);
+  color: var(--text);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.16s ease;
+}
+
+.qa-input:focus {
+  border-color: #60a5fa;
+}
+
+.qa-ask-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  border-radius: 11px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, transform 0.14s ease;
+}
+
+.qa-ask-btn:hover {
+  background: #1d4ed8;
+}
+
+.qa-ask-btn:active {
+  transform: scale(0.97);
+}
+
+.qa-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.qa-chip {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.qa-chip:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.qa-answer-box {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 12px;
+  max-height: 225px;
+  overflow-y: auto;
+  display: grid;
+  gap: 9px;
+  touch-action: pan-y;
+}
+
+.qa-placeholder {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.48;
+}
+
+.qa-result-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 6px;
+}
+
+.qa-result-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #93c5fd;
+}
+
+.qa-result-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.qa-result-body {
+  font-size: 12px;
+  color: var(--text-sec);
+  line-height: 1.5;
+}
+
+.qa-result-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.qa-mini-btn {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.qa-mini-btn:hover {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+/* Kategori Mata Kuliah di Beranda */
+.course-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 10px 2px;
+  margin-bottom: 4px;
+}
+
+.course-category-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.course-cat-pill {
+  flex: 0 0 auto;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.course-cat-pill:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.course-cat-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
