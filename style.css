@@ -1327,11 +1327,11 @@ body.focus-mode .focus-toolbar { display: flex; }
 
 @media (min-width: 768px) {
   .slide-hero::before {
-    top: -75px;
-    left: -42px;
-    width: 500px;
-    height: 500px;
-    opacity: 0.28;
+    top: clamp(-56px, -4.5vw, -36px);
+    left: clamp(-32px, -2.5vw, -18px);
+    width: clamp(260px, 34vw, 440px);
+    height: clamp(260px, 34vw, 440px);
+    opacity: 0.22;
   }
   .app-shell { max-width: 1120px; padding: 24px 28px 44px 28px; }
   .slide-hero { padding: 22px 28px 0px; gap: 0; }
