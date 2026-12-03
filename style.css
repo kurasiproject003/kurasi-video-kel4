@@ -697,7 +697,7 @@ body.light-mode .slide-hero {
   pointer-events: none;
 }
 
-.building-side.left { grid-area: left; justify-content: flex-start; }
+.building-side.left { display: none; }
 .building-side.right { grid-area: right; justify-content: flex-end; }
 
 .building-side::after {
