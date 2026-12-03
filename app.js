@@ -331,12 +331,17 @@ window.shareToWhatsApp = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
   const portalUrl = window.location.href;
-  const pengirim = item.contributor ? `\nRekomendasi: *${item.contributor}*` : "";
+  const pengirim = item.contributor ? `
+Rekomendasi: *${item.contributor}*` : "";
   const msg =
-    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*\n` +
-    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}\n` +
-    `Topik: *${item.title}*\n` +
-    `YouTube: https://www.youtube.com/watch?v=${item.ytId}\n` +
+    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*
+` +
+    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}
+` +
+    `Topik: *${item.title}*
+` +
+    `YouTube: https://www.youtube.com/watch?v=${item.ytId}
+` +
     `Portal: ${portalUrl}`;
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -384,9 +389,9 @@ catChipBtns.forEach(btn => {
     const trimmedPrefix = prefix.trim();
     const currentVal = customTaskNoteEl.value;
     if (currentVal.includes(trimmedPrefix)) {
-      const escaped = trimmedPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const escaped = trimmedPrefix.replace(/[.*+?^${}()|[\]\]/g, "\$&");
       const nextVal = currentVal
-        .replace(new RegExp(`\\s*${escaped}\\s*`, "g"), " ")
+        .replace(new RegExp(`\s*${escaped}\s*`, "g"), " ")
         .replace(/^\s+|\s+$/g, "")
         .replace(/\s{2,}/g, " ");
       customTaskNoteEl.value = nextVal;
@@ -581,20 +586,97 @@ const pvbMinBtn = document.getElementById("pvbMinBtn");
 const pvbDockBtn = document.getElementById("pvbDockBtn");
 const pvbCloseBtn = document.getElementById("pvbCloseBtn");
 
+function injectUniversalMinimizeStyles() {
+  if (document.getElementById("universalMinimizeStyle")) return;
+  const style = document.createElement("style");
+  style.id = "universalMinimizeStyle";
+  style.textContent = `
+    #persistentVideoBar {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #persistentVideoBar.active {
+      display: flex !important;
+      flex-direction: column;
+      z-index: 950;
+    }
+    #persistentVideoBar.active.is-minimized {
+      max-height: 64px;
+      padding: 8px 12px;
+      overflow: hidden;
+    }
+    #persistentVideoBar.active.is-minimized > :not(.pvb-header):not(.pvb-top):not([class*="header"]):not([class*="bar-top"]) {
+      display: none !important;
+    }
+    #persistentVideoBar.active.is-minimized .pvb-video-wrap,
+    #persistentVideoBar.active.is-minimized #pvbVideoSlot,
+    #persistentVideoBar.active.is-minimized iframe {
+      display: none !important;
+    }
+    .card-inline-min-btn {
+      margin-left: auto;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
+      background: var(--surface-2, rgba(30, 41, 59, 0.85));
+      color: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card-inline-min-btn:hover {
+      opacity: 0.9;
+    }
+  `;
+  document.head.appendChild(style);
+}
+injectUniversalMinimizeStyles();
+
 function syncPvbMinimizeUI() {
   if (!pvbEl) return;
   pvbEl.classList.toggle("is-minimized", videoMinimized);
   if (pvbMinBtn) {
+    pvbMinBtn.style.display = "inline-flex";
     pvbMinBtn.textContent = videoMinimized ? "Perbesar" : "Minimize";
+    pvbMinBtn.setAttribute("aria-pressed", String(videoMinimized));
+  }
+}
+
+function ensureCardMinimizeButton(cardSlot) {
+  if (!cardSlot) return;
+  const box = cardSlot.closest(".video-box");
+  if (!box) return;
+  let btn = box.querySelector(".card-inline-min-btn");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card-inline-min-btn";
+    btn.textContent = "Minimize";
+    btn.title = "Perkecil video ke bar ringkas";
+    btn.addEventListener("click", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!activeVideoModuleId) return;
+      videoDockedInCard = false;
+      videoMinimized = true;
+      renderCards();
+    });
+    const topbar = box.querySelector(".video-topbar");
+    if (topbar) {
+      topbar.appendChild(btn);
+    } else {
+      box.prepend(btn);
+    }
   }
 }
 
 function ensureVideoIframe(ytId, title) {
-  let iframe = pvbVideoSlotEl.querySelector("iframe");
+  let iframe = pvbVideoSlotEl.querySelector("iframe") || document.querySelector(`iframe[data-yt-id="${ytId}"]`);
   const targetSrc = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
   if (!iframe || iframe.dataset.ytId !== ytId) {
-    pvbVideoSlotEl.innerHTML = `<iframe data-yt-id="${ytId}" src="${targetSrc}" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-    iframe = pvbVideoSlotEl.querySelector("iframe");
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = `<iframe data-yt-id="${ytId}" src="${targetSrc}" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    iframe = wrapper.firstElementChild;
   }
   return iframe;
 }
@@ -620,6 +702,7 @@ function placeVideoPlayer(item) {
       cardSlot.innerHTML = "";
       cardSlot.appendChild(iframe);
     }
+    ensureCardMinimizeButton(cardSlot);
     pvbDockBtn.textContent = "Sematan Atas";
   } else {
     pvbEl.classList.add("active");
@@ -632,18 +715,20 @@ function placeVideoPlayer(item) {
   }
 }
 
+function handleMinimizeToggle() {
+  if (!activeVideoModuleId) return;
+  if (videoDockedInCard) {
+    videoDockedInCard = false;
+    videoMinimized = true;
+    renderCards();
+    return;
+  }
+  videoMinimized = !videoMinimized;
+  syncPvbMinimizeUI();
+}
+
 if (pvbMinBtn) {
-  pvbMinBtn.addEventListener("click", () => {
-    if (!activeVideoModuleId) return;
-    if (videoDockedInCard) {
-      videoDockedInCard = false;
-      videoMinimized = true;
-      renderCards();
-    } else {
-      videoMinimized = !videoMinimized;
-      syncPvbMinimizeUI();
-    }
-  });
+  pvbMinBtn.addEventListener("click", handleMinimizeToggle);
 }
 
 pvbDockBtn.addEventListener("click", () => {
@@ -668,7 +753,8 @@ pvbCloseBtn.addEventListener("click", () => {
 
 function formatSingleParagraphSummary(item) {
   const cleanSummary = (item.summary || "")
-    .replace(/\s*\n+\s*/g, " ")
+    .replace(/\s*
++\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
   const firstTerm = (item.glossary && item.glossary[0]) ? item.glossary[0].term : "";
@@ -788,7 +874,7 @@ function renderCards() {
       <article class="topic-card ${isStudied ? "studied" : ""}" id="card-${item.id}">
         <div class="card-meta">
           <span class="course-pill">${item.course}</span>
-          <span class="week-label">${(item.week || "").replace(/^Pekan\b/i, "Materi")}${isStudied ? ` <span class="week-done-tag">&bull; Selesai</span>` : ""}</span>
+          <span class="week-label">${(item.week || "").replace(/^Pekan /i, "Materi")}${isStudied ? ` <span class="week-done-tag">&bull; Selesai</span>` : ""}</span>
         </div>
 
         <h3 class="topic-title">${item.title}</h3>
@@ -893,7 +979,9 @@ window.toggleDrawer = function(id, tabName) {
 window.copySummary = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
-  navigator.clipboard.writeText(`${item.title}\n\n${item.summary}`).then(() => {
+  navigator.clipboard.writeText(`${item.title}
+
+${item.summary}`).then(() => {
     showToast("Ringkasan disalin!");
   });
 };
@@ -1019,9 +1107,11 @@ document.getElementById("submitFeedbackBtn").addEventListener("click", () => {
 document.getElementById("copyRekapBtn").addEventListener("click", () => {
   if (respondents.length === 0) return showToast("Belum ada data.");
   const totalAvg = (respondents.reduce((s, r) => s + Number(r.avg), 0) / respondents.length).toFixed(2);
-  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)\n`;
+  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)
+`;
   respondents.forEach((r, i) => {
-    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}\n`;
+    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}
+`;
   });
   navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
 });
@@ -1393,3 +1483,4 @@ if (copyWatchProofBtn) {
 updateAuthUI();
 updateProgress();
 renderCards();
+
