@@ -1327,8 +1327,8 @@ body.focus-mode .focus-toolbar { display: flex; }
 
 @media (min-width: 768px) {
   .slide-hero::before {
-    top: -64px;
-    left: -34px;
+    top: -75px;
+    left: -42px;
     width: 500px;
     height: 500px;
     opacity: 0.28;
