@@ -1340,7 +1340,7 @@ body.focus-mode .focus-toolbar { display: flex; }
   .hero-title { font-size: clamp(1.88rem, 2.55vw, 2.35rem); line-height: 1.13; margin-bottom: 12px; }
   .hero-sub { font-size: clamp(0.92rem, 1.1vw, 1rem); max-width: 315px; margin-bottom: 18px; }
   .swipe-cta { padding: 9px 18px; font-size: 0.86rem; }
-  .hero-people { position: relative; right: -18px; top: auto; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -36px; z-index: 3; }
+  .hero-people { position: relative; right: -10px; top: auto; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -36px; z-index: 3; }
   .hero-people img { width: clamp(365px, 31vw, 415px); max-width: none; height: auto; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48)); }
   .hero-video-panel { align-self: flex-start; margin-top: -4px; z-index: 4; }
   .hero-video-slot { width: 100%; }
@@ -1354,7 +1354,7 @@ body.focus-mode .focus-toolbar { display: flex; }
   .building-side { position: absolute; bottom: -18px; width: 55%; height: 245px; margin-bottom: 0; z-index: 1; pointer-events: none; overflow: visible; }
   .building-side.left { left: -24px; justify-content: flex-start; }
   .building-side.right { right: -24px; justify-content: flex-end; }
-  .building-side img { max-width: none; max-height: none; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.16); transform-origin: center bottom; opacity: 0.44; filter: saturate(0.85) contrast(1.02) drop-shadow(0 8px 20px rgba(2, 6, 23, 0.28)); }
+  .building-side img { max-width: none; max-height: none; width: 170%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.16); transform-origin: center bottom; opacity: 0.44; filter: saturate(0.85) contrast(1.02) drop-shadow(0 8px 20px rgba(2, 6, 23, 0.28)); }
   #cardsContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
   .topic-card { margin-bottom: 0; height: 100%; }
 }
