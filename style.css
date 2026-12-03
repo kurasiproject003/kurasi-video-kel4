@@ -512,7 +512,6 @@ body.light-mode .slide-hero {
   z-index: 3;
   pointer-events: none;
 }
-
 .hero-people img {
   width: 215px;
   max-width: none;
@@ -520,24 +519,9 @@ body.light-mode .slide-hero {
   display: block;
   object-fit: contain;
   filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.42));
-  -webkit-mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.75) 18%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 1) 90%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
-  mask-image: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.75) 18%,
-    rgba(0, 0, 0, 1) 42%,
-    rgba(0, 0, 0, 1) 90%,
-    rgba(0, 0, 0, 0.7) 100%
-  );
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-
 .hero-video-panel {
   position: relative;
   z-index: 4;
