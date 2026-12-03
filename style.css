@@ -614,7 +614,7 @@ body.light-mode .slide-hero {
   background: #000000;
 }
 
-/* Layer bawah: gedung di belakang figur (z-index 1), kotak kredit di depan (z-index 5) */
+/* Layer bawah: gedung di belakang figur (z-index 1), kotak kredit di depan (z-index 15) */
 .hero-bottom-split {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -630,7 +630,7 @@ body.light-mode .slide-hero {
 .credit-box {
   grid-area: credit;
   position: relative;
-  z-index: 5;
+  z-index: 15;
   background: rgba(11, 17, 32, 0.86);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
