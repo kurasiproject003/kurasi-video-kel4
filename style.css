@@ -506,8 +506,8 @@ body.light-mode .slide-hero {
 /* Figur mahasiswa di atas gedung */
 .hero-people {
   position: absolute;
-  right: -8px;
-  bottom: -10px;
+  right: -15px;
+  bottom: -14px;
   top: auto;
   z-index: 3;
   pointer-events: none;
