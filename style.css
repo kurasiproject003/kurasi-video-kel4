@@ -503,7 +503,7 @@ body.light-mode .slide-hero {
   background: rgba(37, 99, 235, 0.94);
 }
 
-/* Figur mahasiswa di atas gedung (mode HP satu layar - tetap sesuai setelan Bos) */
+/* Figur mahasiswa di atas gedung (mode HP satu layar) */
 .hero-people {
   position: absolute;
   right: -20px;
@@ -512,6 +512,7 @@ body.light-mode .slide-hero {
   z-index: 3;
   pointer-events: none;
 }
+
 .hero-people img {
   width: 215px;
   max-width: none;
@@ -522,6 +523,7 @@ body.light-mode .slide-hero {
   -webkit-mask-image: none;
   mask-image: none;
 }
+
 .hero-video-panel {
   position: relative;
   z-index: 4;
@@ -572,7 +574,8 @@ body.light-mode .slide-hero {
   cursor: pointer;
 }
 
-.hero-play-circle {flex-shrink: 0;
+.hero-play-circle {
+  flex-shrink: 0;
   width: 48px;
   height: 48px;
   border-radius: 15px;
@@ -592,11 +595,13 @@ body.light-mode .slide-hero {
   background: var(--accent);
 }
 
-.hero-video-caption {font-size: clamp(0.78rem, 2.8vw, 0.9rem);
+.hero-video-caption {
+  font-size: clamp(0.78rem, 2.8vw, 0.9rem);
   max-width: 100%;
 }
 
-.hero-video-subcap {font-size: clamp(0.68rem, 2.3vw, 0.78rem);
+.hero-video-subcap {
+  font-size: clamp(0.68rem, 2.3vw, 0.78rem);
   color: #cbd5e1;
   font-weight: 500;
   line-height: 1.35;
@@ -893,6 +898,38 @@ body.light-mode .slide-hero {
 }
 
 .persistent-video-bar.active { display: block; }
+
+.persistent-video-bar.active.is-minimized {
+  position: fixed;
+  right: 16px;
+  bottom: 74px;
+  width: min(290px, calc(100vw - 32px));
+  z-index: 65;
+  margin-bottom: 0;
+  padding: 9px 10px;
+  border-radius: 14px;
+  box-shadow: var(--shadow-float);
+}
+
+.persistent-video-bar.active.is-minimized .pvb-header {
+  margin-bottom: 6px;
+  gap: 4px;
+}
+
+.persistent-video-bar.active.is-minimized .pvb-title {
+  font-size: 11px;
+}
+
+.persistent-video-bar.active.is-minimized .pvb-actions {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.persistent-video-bar.active.is-minimized .ext-yt-link,
+.persistent-video-bar.active.is-minimized .pvb-actions button {
+  padding: 4px 7px !important;
+  font-size: 10px !important;
+}
 
 .pvb-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .pvb-title-wrap { min-width: 0; flex: 1; }
@@ -1373,6 +1410,7 @@ body.focus-mode .focus-toolbar { display: flex; }
   .credit-box .prodi { font-size: 0.95rem; }
   #cardsContainer { grid-template-columns: repeat(3, 1fr); }
 }
+
 /* Watch Tracker Telemetry Badge */
 .watch-telemetry-badge {
   display: inline-flex;
