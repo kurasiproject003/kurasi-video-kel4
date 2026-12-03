@@ -1338,7 +1338,7 @@ body.focus-mode .focus-toolbar { display: flex; }
   .hero-top { grid-template-columns: 1.1fr 0.9fr; gap: 22px; align-items: start; margin-bottom: 0; position: relative; z-index: 15; }
   .hero-intro-group { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; min-height: 280px; }
   .hero-text { flex: 1 1 50%; max-width: 50%; align-self: center; padding-bottom: 14px; }
-  .hero-title { font-size: clamp(2.2rem, 3.2vw, 2.85rem); line-height: 1.11; margin-bottom: 13px; }
+  .hero-title { font-size: clamp(2.2rem, 3.3vw, 2.85rem); line-height: 1.11; margin-bottom: 13px; }
   .hero-sub { font-size: clamp(0.95rem, 1.15vw, 1.05rem); max-width: 340px; margin-bottom: 18px; }
   .swipe-cta { padding: 10px 19px; font-size: 0.88rem; }
   .hero-people { position: relative; right: -22px; top: auto; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -102px; z-index: 5; }
