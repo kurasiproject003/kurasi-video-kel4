@@ -1461,53 +1461,64 @@ if (copyWatchProofBtn) {
   const bar = document.getElementById("persistentVideoBar");
   if (!bar) return;
 
-  const styleId = "draggableMinimizedBarStyle";
+  const styleId = "draggableMinimizedBarStyleV2";
+  const oldStyle = document.getElementById("draggableMinimizedBarStyle");
+  if (oldStyle) oldStyle.remove();
+
   if (!document.getElementById(styleId)) {
     const st = document.createElement("style");
     st.id = styleId;
     st.textContent = `
       #persistentVideoBar.active.is-minimized {
         position: fixed !important;
-        right: 16px;
-        bottom: 74px;
-        width: min(320px, calc(100vw - 24px));
         max-height: none !important;
         overflow: visible !important;
-        z-index: 950 !important;
+        z-index: 9999 !important;
+        margin: 0 !important;
+      }
+      #persistentVideoBar.active.is-minimized.is-dragging {
+        transition: none !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
       }
       #persistentVideoBar.active.is-minimized .pvb-header {
-        flex-wrap: wrap;
-        gap: 6px;
+        cursor: grab;
+        touch-action: none;
         user-select: none;
         -webkit-user-select: none;
       }
-      #persistentVideoBar.active.is-minimized .pvb-actions {
-        flex-wrap: wrap;
+      #persistentVideoBar.active.is-minimized.is-dragging .pvb-header {
+        cursor: grabbing;
       }
     `;
     document.head.appendChild(st);
   }
 
-  const header = bar.querySelector(".pvb-header") || bar;
   let isDragging = false;
   let startX = 0;
   let startY = 0;
   let origLeft = 0;
   let origTop = 0;
 
+  function isMinimizedActive() {
+    return bar.classList.contains("active") && bar.classList.contains("is-minimized");
+  }
+
   function resetFloatingPosition() {
-    bar.style.left = "";
-    bar.style.top = "";
-    bar.style.right = "";
-    bar.style.bottom = "";
-    bar.style.transform = "";
+    bar.classList.remove("is-dragging");
+    bar.style.removeProperty("left");
+    bar.style.removeProperty("top");
+    bar.style.removeProperty("right");
+    bar.style.removeProperty("bottom");
+    bar.style.removeProperty("transform");
+    bar.style.removeProperty("touch-action");
   }
 
   function clampPosition(left, top) {
-    const pad = 8;
+    const pad = 4;
     const rect = bar.getBoundingClientRect();
-    const w = rect.width || 280;
-    const h = rect.height || 56;
+    const w = Math.min(rect.width || 280, window.innerWidth - pad * 2);
+    const h = Math.min(rect.height || 56, window.innerHeight - pad * 2);
     const maxLeft = Math.max(pad, window.innerWidth - w - pad);
     const maxTop = Math.max(pad, window.innerHeight - h - pad);
 
@@ -1517,11 +1528,22 @@ if (copyWatchProofBtn) {
     };
   }
 
-  header.style.cursor = "grab";
+  function applyPosition(left, top) {
+    const clamped = clampPosition(left, top);
+    bar.style.setProperty("right", "auto", "important");
+    bar.style.setProperty("bottom", "auto", "important");
+    bar.style.setProperty("transform", "none", "important");
+    bar.style.setProperty("left", `${clamped.left}px`, "important");
+    bar.style.setProperty("top", `${clamped.top}px`, "important");
+  }
 
-  header.addEventListener("pointerdown", (e) => {
-    if (!bar.classList.contains("active") || !bar.classList.contains("is-minimized")) return;
-    if (e.target.closest("button, a")) return;
+  function onPointerDown(e) {
+    if (!isMinimizedActive()) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.target.closest("button, a, input, select, textarea")) return;
+
+    const headerEl = bar.querySelector(".pvb-header");
+    if (headerEl && !headerEl.contains(e.target)) return;
 
     const rect = bar.getBoundingClientRect();
     isDragging = true;
@@ -1530,61 +1552,49 @@ if (copyWatchProofBtn) {
     origLeft = rect.left;
     origTop = rect.top;
 
-    bar.style.right = "auto";
-    bar.style.bottom = "auto";
-    bar.style.left = `${origLeft}px`;
-    bar.style.top = `${origTop}px`;
-    bar.style.touchAction = "none";
-    header.style.cursor = "grabbing";
+    bar.classList.add("is-dragging");
+    bar.style.setProperty("touch-action", "none", "important");
+    applyPosition(origLeft, origTop);
 
-    try { header.setPointerCapture(e.pointerId); } catch (_) {}
-  });
+    try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+  }
 
-  header.addEventListener("pointermove", (e) => {
-    if (!isDragging) return;
+  function onPointerMove(e) {
+    if (!isDragging || !isMinimizedActive()) return;
+    if (e.cancelable) e.preventDefault();
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
-    const clamped = clampPosition(origLeft + dx, origTop + dy);
-    bar.style.left = `${clamped.left}px`;
-    bar.style.top = `${clamped.top}px`;
-  });
+    applyPosition(origLeft + dx, origTop + dy);
+  }
 
-  function stopDrag(e) {
+  function onPointerUp(e) {
     if (!isDragging) return;
     isDragging = false;
-    bar.style.touchAction = "";
-    header.style.cursor = "grab";
+    bar.classList.remove("is-dragging");
+    bar.style.removeProperty("touch-action");
     try {
-      if (e && e.pointerId !== undefined) header.releasePointerCapture(e.pointerId);
+      if (e && e.pointerId !== undefined) bar.releasePointerCapture(e.pointerId);
     } catch (_) {}
   }
 
-  header.addEventListener("pointerup", stopDrag);
-  header.addEventListener("pointercancel", stopDrag);
+  bar.addEventListener("pointerdown", onPointerDown, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: false });
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("pointercancel", onPointerUp);
 
   const observer = new MutationObserver(() => {
-    if (!bar.classList.contains("is-minimized") || !bar.classList.contains("active")) {
+    if (!isMinimizedActive()) {
       isDragging = false;
       resetFloatingPosition();
     } else if (bar.style.left) {
-      const clamped = clampPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
-      bar.style.left = `${clamped.left}px`;
-      bar.style.top = `${clamped.top}px`;
+      applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
     }
   });
 
   observer.observe(bar, { attributes: true, attributeFilter: ["class"] });
 
   window.addEventListener("resize", () => {
-    if (!bar.classList.contains("active") || !bar.classList.contains("is-minimized") || !bar.style.left) return;
-    const clamped = clampPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
-    bar.style.left = `${clamped.left}px`;
-    bar.style.top = `${clamped.top}px`;
+    if (!isMinimizedActive() || !bar.style.left) return;
+    applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
   });
 })();
-      
-updateAuthUI();
-updateProgress();
-renderCards();
-
-
