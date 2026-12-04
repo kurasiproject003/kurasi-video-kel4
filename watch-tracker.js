@@ -1,10 +1,10 @@
-// watch-tracker.js — Pemantau Durasi, Skip-Skip, Bukti Rekap & Ajakan Login Video
+// watch-tracker.js — Pemantau Durasi, Skip-Skip, Bukti Rekap & Ajakan Login Video (Versi Ringan)
 (() => {
   const STORAGE_KEY = "hcdt_watch_history_v1";
   const STUDIED_KEY = "hcdt_studied_ids";
   const PROMPT_SEEN_KEY = "hcdt_login_prompt_seen_v1";
-  const PROMPT_AFTER_VIDEOS = 2; // Muncul setelah menutup/menyelesaikan N video (mode tamu)
-  const SKIP_JUMP_THRESHOLD_SEC = 4.5; // Lompatan > 4.5 detik dihitung skip
+  const PROMPT_AFTER_VIDEOS = 2;
+  const SKIP_JUMP_THRESHOLD_SEC = 4.5;
 
   let historyMap = {};
   try {
@@ -20,6 +20,7 @@
   let isApplyingPlayer = false;
   let isSyncingBadges = false;
   let saveTimer = null;
+  let badgeRenderTimer = null;
 
   let sessionState = {
     moduleId: null,
@@ -65,7 +66,15 @@
     saveTimer = setTimeout(() => {
       saveTimer = null;
       saveHistory();
-    }, 1500);
+    }, 2500);
+  }
+
+  function scheduleBadgeRender() {
+    if (badgeRenderTimer) return;
+    badgeRenderTimer = setTimeout(() => {
+      badgeRenderTimer = null;
+      renderBadgesOnCards();
+    }, 250);
   }
 
   function formatDuration(sec) {
@@ -205,8 +214,7 @@
   function startPolling() {
     stopPolling();
     pollTimer = setInterval(() => {
-      if (!sessionState.moduleId || !ytPlayer) return;
-      if (document.hidden) {
+      if (!sessionState.moduleId || !ytPlayer || document.hidden) {
         sessionState.lastTickTime = null;
         return;
       }
@@ -243,6 +251,9 @@
         course: sessionState.course
       });
 
+      const prevWatchedFloor = Math.floor(entry.watchedSec);
+      const prevSkipCount = entry.skipCount;
+
       if (Number.isFinite(durSec) && durSec > 0) entry.durationSec = Math.floor(durSec);
 
       if (sessionState.lastTickTime !== null) {
@@ -265,7 +276,9 @@
       sessionState.prevPlayerSec = curSec;
 
       scheduleSaveHistory();
-      renderBadgesOnCards();
+      if (Math.floor(entry.watchedSec) !== prevWatchedFloor || entry.skipCount !== prevSkipCount) {
+        scheduleBadgeRender();
+      }
     }, 1000);
   }
 
@@ -623,29 +636,21 @@
       });
     }
 
-    const cardsRoot = document.getElementById("cardsContainer") || document.body;
-    const rootObserver = new MutationObserver(() => {
-      if (isApplyingPlayer || isSyncingBadges) return;
-      renderBadgesOnCards();
-
-      const iframe = document.querySelector("#pvbVideoSlot iframe, [id^='card-video-slot-'] iframe");
-      if (iframe && iframe.dataset.watchTracked !== "1") {
-        upgradeIframeToTrackedPlayer(iframe);
-        return;
-      }
-
-      if (sessionState.moduleId && sessionState.hostContainer) {
-        const stillInDom = document.body.contains(sessionState.hostContainer) &&
-          sessionState.hostContainer.querySelector("iframe");
-        if (!stillInDom) {
-          notifyVideoClosed(sessionState.moduleId);
+    const cardsRoot = document.getElementById("cardsContainer");
+    if (cardsRoot) {
+      const rootObserver = new MutationObserver(() => {
+        if (isApplyingPlayer || isSyncingBadges) return;
+        scheduleBadgeRender();
+        const iframe = cardsRoot.querySelector("[id^='card-video-slot-'] iframe");
+        if (iframe && iframe.dataset.watchTracked !== "1") {
+          upgradeIframeToTrackedPlayer(iframe);
         }
-      }
-    });
-    rootObserver.observe(cardsRoot, { childList: true, subtree: true });
+      });
+      rootObserver.observe(cardsRoot, { childList: true, subtree: true });
+    }
 
     const pvbSlot = document.getElementById("pvbVideoSlot");
-    if (pvbSlot && pvbSlot !== cardsRoot) {
+    if (pvbSlot) {
       const pvbObserver = new MutationObserver(() => {
         if (isApplyingPlayer || isSyncingBadges) return;
         const iframe = pvbSlot.querySelector("iframe");
@@ -653,7 +658,7 @@
           upgradeIframeToTrackedPlayer(iframe);
         }
       });
-      pvbObserver.observe(pvbSlot, { childList: true, subtree: true });
+      pvbObserver.observe(pvbSlot, { childList: true, subtree: false });
     }
 
     renderBadgesOnCards();
