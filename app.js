@@ -331,17 +331,12 @@ window.shareToWhatsApp = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
   const portalUrl = window.location.href;
-  const pengirim = item.contributor ? `
-Rekomendasi: *${item.contributor}*` : "";
+  const pengirim = item.contributor ? `\nRekomendasi: *${item.contributor}*` : "";
   const msg =
-    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*
-` +
-    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}
-` +
-    `Topik: *${item.title}*
-` +
-    `YouTube: https://www.youtube.com/watch?v=${item.ytId}
-` +
+    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*\n` +
+    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}\n` +
+    `Topik: *${item.title}*\n` +
+    `YouTube: https://www.youtube.com/watch?v=${item.ytId}\n` +
     `Portal: ${portalUrl}`;
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -389,9 +384,9 @@ catChipBtns.forEach(btn => {
     const trimmedPrefix = prefix.trim();
     const currentVal = customTaskNoteEl.value;
     if (currentVal.includes(trimmedPrefix)) {
-      const escaped = trimmedPrefix.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      const escaped = trimmedPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const nextVal = currentVal
-        .replace(new RegExp(`\s*${escaped}\s*`, "g"), " ")
+        .replace(new RegExp(`\\s*${escaped}\\s*`, "g"), " ")
         .replace(/^\s+|\s+$/g, "")
         .replace(/\s{2,}/g, " ");
       customTaskNoteEl.value = nextVal;
@@ -753,8 +748,7 @@ pvbCloseBtn.addEventListener("click", () => {
 
 function formatSingleParagraphSummary(item) {
   const cleanSummary = (item.summary || "")
-    .replace(/\s*
-+\s*/g, " ")
+    .replace(/\s*\n+\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
   const firstTerm = (item.glossary && item.glossary[0]) ? item.glossary[0].term : "";
@@ -979,9 +973,7 @@ window.toggleDrawer = function(id, tabName) {
 window.copySummary = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
-  navigator.clipboard.writeText(`${item.title}
-
-${item.summary}`).then(() => {
+  navigator.clipboard.writeText(`${item.title}\n\n${item.summary}`).then(() => {
     showToast("Ringkasan disalin!");
   });
 };
@@ -1483,4 +1475,5 @@ if (copyWatchProofBtn) {
 updateAuthUI();
 updateProgress();
 renderCards();
+
 
