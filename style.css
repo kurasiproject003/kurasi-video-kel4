@@ -1790,3 +1790,60 @@ body.focus-mode .focus-toolbar { display: flex; }
 .qa-back-slide-btn:active {
   transform: scale(0.97);
 }
+@media (min-width: 1120px) {
+  .app-shell { max-width: 1200px; }
+  .credit-box { min-width: 450px; max-width: 530px; padding: 18px 32px; }
+  .credit-box .title { font-size: 1.02rem; }
+  .credit-box .members { font-size: 0.92rem; }
+  .credit-box .prodi { font-size: 0.95rem; }
+  #cardsContainer { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767.98px) {
+  .slide-hero {
+    padding: 14px 14px 12px;
+    gap: 8px;
+  }
+
+  .hero-intro-group {
+    min-height: 156px;
+  }
+
+  .hero-sub {
+    margin-bottom: 10px;
+  }
+
+  .hero-people {
+    right: -12px;
+    bottom: -12px;
+  }
+
+  .hero-people img {
+    width: 170px;
+  }
+
+  .hero-video-poster {
+    min-height: 148px;
+    padding: 10px;
+  }
+
+  .hero-bottom-split {
+    grid-template-columns: 1fr;
+    grid-template-areas: "credit";
+    min-height: 0;
+    gap: 0;
+    margin-top: 2px;
+  }
+
+  .credit-box {
+    margin-bottom: 0;
+    padding: 9px 12px;
+  }
+
+  .building-side,
+  .building-side.left,
+  .building-side.right {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
