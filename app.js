@@ -613,6 +613,7 @@ function injectUniversalMinimizeStyles() {
   `;
   document.head.appendChild(style);
 }
+
 function syncPvbMinimizeUI() {
   if (!pvbEl) return;
   pvbEl.classList.toggle("is-minimized", videoMinimized);
@@ -1085,11 +1086,9 @@ document.getElementById("submitFeedbackBtn").addEventListener("click", () => {
 document.getElementById("copyRekapBtn").addEventListener("click", () => {
   if (respondents.length === 0) return showToast("Belum ada data.");
   const totalAvg = (respondents.reduce((s, r) => s + Number(r.avg), 0) / respondents.length).toFixed(2);
-  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)
-`;
+  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)\n`;
   respondents.forEach((r, i) => {
-    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}
-`;
+    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}\n`;
   });
   navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
 });
@@ -1457,6 +1456,7 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
+
 (function enableDraggableMinimizedVideoBar() {
   const bar = document.getElementById("persistentVideoBar");
   if (!bar) return;
@@ -1598,7 +1598,9 @@ if (copyWatchProofBtn) {
     applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
   });
 })();
+
 injectUniversalMinimizeStyles();
 updateAuthUI();
 updateProgress();
 renderCards();
+
