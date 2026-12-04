@@ -586,22 +586,10 @@ function injectUniversalMinimizeStyles() {
   const style = document.createElement("style");
   style.id = "universalMinimizeStyle";
   style.textContent = `
-    #persistentVideoBar {
-      max-width: 100%;
-      box-sizing: border-box;
-    }
-    #persistentVideoBar.active {
-      display: flex !important;
-      flex-direction: column;
-      z-index: 950;
-    }
     #persistentVideoBar.active.is-minimized {
-      max-height: 64px;
-      padding: 8px 12px;
+      max-height: 76px;
+      padding: 8px 10px;
       overflow: hidden;
-    }
-    #persistentVideoBar.active.is-minimized > :not(.pvb-header):not(.pvb-top):not([class*="header"]):not([class*="bar-top"]) {
-      display: none !important;
     }
     #persistentVideoBar.active.is-minimized .pvb-video-wrap,
     #persistentVideoBar.active.is-minimized #pvbVideoSlot,
@@ -625,8 +613,6 @@ function injectUniversalMinimizeStyles() {
   `;
   document.head.appendChild(style);
 }
-injectUniversalMinimizeStyles();
-
 function syncPvbMinimizeUI() {
   if (!pvbEl) return;
   pvbEl.classList.toggle("is-minimized", videoMinimized);
