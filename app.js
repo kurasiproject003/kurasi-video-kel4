@@ -613,7 +613,6 @@ function injectUniversalMinimizeStyles() {
   `;
   document.head.appendChild(style);
 }
-
 function syncPvbMinimizeUI() {
   if (!pvbEl) return;
   pvbEl.classList.toggle("is-minimized", videoMinimized);
@@ -1086,9 +1085,11 @@ document.getElementById("submitFeedbackBtn").addEventListener("click", () => {
 document.getElementById("copyRekapBtn").addEventListener("click", () => {
   if (respondents.length === 0) return showToast("Belum ada data.");
   const totalAvg = (respondents.reduce((s, r) => s + Number(r.avg), 0) / respondents.length).toFixed(2);
-  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)\n`;
+  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)
+`;
   respondents.forEach((r, i) => {
-    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}\n`;
+    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}
+`;
   });
   navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
 });
@@ -1457,150 +1458,8 @@ if (copyWatchProofBtn) {
   });
 }
 
-(function enableDraggableMinimizedVideoBar() {
-  const bar = document.getElementById("persistentVideoBar");
-  if (!bar) return;
-
-  const styleId = "draggableMinimizedBarStyleV2";
-  const oldStyle = document.getElementById("draggableMinimizedBarStyle");
-  if (oldStyle) oldStyle.remove();
-
-  if (!document.getElementById(styleId)) {
-    const st = document.createElement("style");
-    st.id = styleId;
-    st.textContent = `
-      #persistentVideoBar.active.is-minimized {
-        position: fixed !important;
-        max-height: none !important;
-        overflow: visible !important;
-        z-index: 9999 !important;
-        margin: 0 !important;
-      }
-      #persistentVideoBar.active.is-minimized.is-dragging {
-        transition: none !important;
-        user-select: none !important;
-        -webkit-user-select: none !important;
-      }
-      #persistentVideoBar.active.is-minimized .pvb-header {
-        cursor: grab;
-        touch-action: none;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      #persistentVideoBar.active.is-minimized.is-dragging .pvb-header {
-        cursor: grabbing;
-      }
-    `;
-    document.head.appendChild(st);
-  }
-
-  let isDragging = false;
-  let startX = 0;
-  let startY = 0;
-  let origLeft = 0;
-  let origTop = 0;
-
-  function isMinimizedActive() {
-    return bar.classList.contains("active") && bar.classList.contains("is-minimized");
-  }
-
-  function resetFloatingPosition() {
-    bar.classList.remove("is-dragging");
-    bar.style.removeProperty("left");
-    bar.style.removeProperty("top");
-    bar.style.removeProperty("right");
-    bar.style.removeProperty("bottom");
-    bar.style.removeProperty("transform");
-    bar.style.removeProperty("touch-action");
-  }
-
-  function clampPosition(left, top) {
-    const pad = 4;
-    const rect = bar.getBoundingClientRect();
-    const w = Math.min(rect.width || 280, window.innerWidth - pad * 2);
-    const h = Math.min(rect.height || 56, window.innerHeight - pad * 2);
-    const maxLeft = Math.max(pad, window.innerWidth - w - pad);
-    const maxTop = Math.max(pad, window.innerHeight - h - pad);
-
-    return {
-      left: Math.min(Math.max(pad, left), maxLeft),
-      top: Math.min(Math.max(pad, top), maxTop)
-    };
-  }
-
-  function applyPosition(left, top) {
-    const clamped = clampPosition(left, top);
-    bar.style.setProperty("right", "auto", "important");
-    bar.style.setProperty("bottom", "auto", "important");
-    bar.style.setProperty("transform", "none", "important");
-    bar.style.setProperty("left", `${clamped.left}px`, "important");
-    bar.style.setProperty("top", `${clamped.top}px`, "important");
-  }
-
-  function onPointerDown(e) {
-    if (!isMinimizedActive()) return;
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-    if (e.target.closest("button, a, input, select, textarea")) return;
-
-    const headerEl = bar.querySelector(".pvb-header");
-    if (headerEl && !headerEl.contains(e.target)) return;
-
-    const rect = bar.getBoundingClientRect();
-    isDragging = true;
-    startX = e.clientX;
-    startY = e.clientY;
-    origLeft = rect.left;
-    origTop = rect.top;
-
-    bar.classList.add("is-dragging");
-    bar.style.setProperty("touch-action", "none", "important");
-    applyPosition(origLeft, origTop);
-
-    try { bar.setPointerCapture(e.pointerId); } catch (_) {}
-  }
-
-  function onPointerMove(e) {
-    if (!isDragging || !isMinimizedActive()) return;
-    if (e.cancelable) e.preventDefault();
-    const dx = e.clientX - startX;
-    const dy = e.clientY - startY;
-    applyPosition(origLeft + dx, origTop + dy);
-  }
-
-  function onPointerUp(e) {
-    if (!isDragging) return;
-    isDragging = false;
-    bar.classList.remove("is-dragging");
-    bar.style.removeProperty("touch-action");
-    try {
-      if (e && e.pointerId !== undefined) bar.releasePointerCapture(e.pointerId);
-    } catch (_) {}
-  }
-
-  bar.addEventListener("pointerdown", onPointerDown, { passive: true });
-  window.addEventListener("pointermove", onPointerMove, { passive: false });
-  window.addEventListener("pointerup", onPointerUp);
-  window.addEventListener("pointercancel", onPointerUp);
-
-  const observer = new MutationObserver(() => {
-    if (!isMinimizedActive()) {
-      isDragging = false;
-      resetFloatingPosition();
-    } else if (bar.style.left) {
-      applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
-    }
-  });
-
-  observer.observe(bar, { attributes: true, attributeFilter: ["class"] });
-
-  window.addEventListener("resize", () => {
-    if (!isMinimizedActive() || !bar.style.left) return;
-    applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
-  });
-})();
-
-injectUniversalMinimizeStyles();
 updateAuthUI();
 updateProgress();
 renderCards();
+
 
