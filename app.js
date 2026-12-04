@@ -1457,7 +1457,132 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
+(function enableDraggableMinimizedVideoBar() {
+  const bar = document.getElementById("persistentVideoBar");
+  if (!bar) return;
 
+  const styleId = "draggableMinimizedBarStyle";
+  if (!document.getElementById(styleId)) {
+    const st = document.createElement("style");
+    st.id = styleId;
+    st.textContent = `
+      #persistentVideoBar.active.is-minimized {
+        position: fixed !important;
+        right: 16px;
+        bottom: 74px;
+        width: min(320px, calc(100vw - 24px));
+        max-height: none !important;
+        overflow: visible !important;
+        z-index: 950 !important;
+      }
+      #persistentVideoBar.active.is-minimized .pvb-header {
+        flex-wrap: wrap;
+        gap: 6px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #persistentVideoBar.active.is-minimized .pvb-actions {
+        flex-wrap: wrap;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  const header = bar.querySelector(".pvb-header") || bar;
+  let isDragging = false;
+  let startX = 0;
+  let startY = 0;
+  let origLeft = 0;
+  let origTop = 0;
+
+  function resetFloatingPosition() {
+    bar.style.left = "";
+    bar.style.top = "";
+    bar.style.right = "";
+    bar.style.bottom = "";
+    bar.style.transform = "";
+  }
+
+  function clampPosition(left, top) {
+    const pad = 8;
+    const rect = bar.getBoundingClientRect();
+    const w = rect.width || 280;
+    const h = rect.height || 56;
+    const maxLeft = Math.max(pad, window.innerWidth - w - pad);
+    const maxTop = Math.max(pad, window.innerHeight - h - pad);
+
+    return {
+      left: Math.min(Math.max(pad, left), maxLeft),
+      top: Math.min(Math.max(pad, top), maxTop)
+    };
+  }
+
+  header.style.cursor = "grab";
+
+  header.addEventListener("pointerdown", (e) => {
+    if (!bar.classList.contains("active") || !bar.classList.contains("is-minimized")) return;
+    if (e.target.closest("button, a")) return;
+
+    const rect = bar.getBoundingClientRect();
+    isDragging = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+
+    bar.style.right = "auto";
+    bar.style.bottom = "auto";
+    bar.style.left = `${origLeft}px`;
+    bar.style.top = `${origTop}px`;
+    bar.style.touchAction = "none";
+    header.style.cursor = "grabbing";
+
+    try { header.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  header.addEventListener("pointermove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const clamped = clampPosition(origLeft + dx, origTop + dy);
+    bar.style.left = `${clamped.left}px`;
+    bar.style.top = `${clamped.top}px`;
+  });
+
+  function stopDrag(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    bar.style.touchAction = "";
+    header.style.cursor = "grab";
+    try {
+      if (e && e.pointerId !== undefined) header.releasePointerCapture(e.pointerId);
+    } catch (_) {}
+  }
+
+  header.addEventListener("pointerup", stopDrag);
+  header.addEventListener("pointercancel", stopDrag);
+
+  const observer = new MutationObserver(() => {
+    if (!bar.classList.contains("is-minimized") || !bar.classList.contains("active")) {
+      isDragging = false;
+      resetFloatingPosition();
+    } else if (bar.style.left) {
+      const clamped = clampPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
+      bar.style.left = `${clamped.left}px`;
+      bar.style.top = `${clamped.top}px`;
+    }
+  });
+
+  observer.observe(bar, { attributes: true, attributeFilter: ["class"] });
+
+  window.addEventListener("resize", () => {
+    if (!bar.classList.contains("active") || !bar.classList.contains("is-minimized") || !bar.style.left) return;
+    const clamped = clampPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
+    bar.style.left = `${clamped.left}px`;
+    bar.style.top = `${clamped.top}px`;
+  });
+})();
+      
 updateAuthUI();
 updateProgress();
 renderCards();
