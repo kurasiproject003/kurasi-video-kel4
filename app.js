@@ -1598,3 +1598,7 @@ if (copyWatchProofBtn) {
     applyPosition(parseFloat(bar.style.left) || 0, parseFloat(bar.style.top) || 0);
   });
 })();
+injectUniversalMinimizeStyles();
+updateAuthUI();
+updateProgress();
+renderCards();
