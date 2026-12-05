@@ -1377,8 +1377,8 @@ body.focus-mode .focus-toolbar { display: flex; }
   .hero-title { font-size: clamp(2.4rem, 3.6vw, 2.99rem); letter-spacing: 0.08em; line-height: 1.11; margin-bottom: 13px; }
   .hero-sub { font-size: clamp(0.95rem, 1.15vw, 1.05rem); max-width: 340px; margin-bottom: 18px; }
   .swipe-cta { padding: 10px 19px; font-size: 0.88rem; }
-  .hero-people { position: relative; right: -22px; top: 32px; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -102px; z-index: 5; }
-  .hero-people img { width: clamp(358px, 29.8vw, 410px); max-width: none; height: auto; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48)); }
+  .hero-people { position: relative; right: -22px; top: 90px; flex: 0 0 auto; display: flex; align-items: flex-end; justify-content: flex-end; margin-bottom: -102px; z-index: 5; }
+  .hero-people img { width: clamp(358px, 30.0vw, 410px); max-width: none; height: auto; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.48)); }
   .hero-video-panel { align-self: center; width: 100%; margin-top: 0; z-index: 4; display: flex; flex-direction: column; gap: 8px; }
   .hero-video-slot { width: 100%; aspect-ratio: 16 / 9; border-radius: 18px; border: 1.5px solid rgba(255, 255, 255, 0.28); box-shadow: 0 14px 32px rgba(2, 6, 23, 0.48); }
   .hero-video-caption { font-size: 13.5px; }
@@ -1810,11 +1810,11 @@ body.focus-mode .focus-toolbar { display: flex; }
 
   .hero-people {
     right: -12px;
-    bottom: -100px;
+    bottom: -110px;
   }
 
   .hero-people img {
-    width: 250px;
+    width: 240px;
   }
 
   .hero-video-poster {
