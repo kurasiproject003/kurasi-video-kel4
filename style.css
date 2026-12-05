@@ -1810,11 +1810,11 @@ body.focus-mode .focus-toolbar { display: flex; }
 
   .hero-people {
     right: -12px;
-    bottom: -12px;
+    bottom: -36px;
   }
 
   .hero-people img {
-    width: 170px;
+    width: 190px;
   }
 
   .hero-video-poster {
