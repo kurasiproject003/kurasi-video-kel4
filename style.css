@@ -1840,3 +1840,31 @@ body.focus-mode .focus-toolbar { display: flex; }
 body.has-persistent-video {
   padding-bottom: 280px;
 }
+  /* Persistent Video Bar full kiri-kanan tanpa bingkai & mengunci di bawah */
+.persistent-video-bar,
+.persistent-video-bar .video-box,
+.persistent-video-bar iframe {
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.persistent-video-bar.active {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  margin: 0;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.has-persistent-video {
+  padding-bottom: 280px;
+}
