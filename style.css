@@ -1360,10 +1360,10 @@ body.focus-mode .focus-toolbar { display: flex; }
 
 @media (min-width: 768px) {
   .slide-hero::before {
-    top: 24px;
-    left: 28px;
-    width: clamp(340px, 46vw, 540px);
-    height: clamp(340px, 46vw, 540px);
+    top: 17px;
+    left: 17px;
+    width: clamp(330px, 44vw, 530px);
+    height: clamp(330px, 44vw, 530px);
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
