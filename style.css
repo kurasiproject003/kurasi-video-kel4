@@ -505,24 +505,20 @@ body.light-mode .slide-hero {
 
 /* Figur mahasiswa di atas gedung (mode HP satu layar) */
 .hero-people {
-  position: absolute;
-  right: -20px;
-  bottom: -80px;
-  top: auto;
-  z-index: 3;
-  pointer-events: none;
-}
+    position: absolute;
+    right: -14px;
+    bottom: -34px;
+    z-index: 2;
+    pointer-events: none;
+  }
 
-.hero-people img {
-  width: 215px;
-  max-width: none;
-  height: auto;
-  display: block;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 24px rgba(2, 6, 23, 0.42));
-  -webkit-mask-image: none;
-  mask-image: none;
-}
+  .hero-people img {
+    width: 190px;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 18px rgba(2, 6, 23, 0.35));
+  }
 
 .hero-video-panel {
   position: relative;
