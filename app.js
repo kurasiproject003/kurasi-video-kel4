@@ -571,85 +571,13 @@ function matchesCourseAlias(courseName, q) {
 
 let activeVideoModuleId = null;
 let videoDockedInCard = false;
-let videoMinimized = false;
 
 const pvbEl = document.getElementById("persistentVideoBar");
 const pvbTitleEl = document.getElementById("pvbTitle");
 const pvbYtLinkEl = document.getElementById("pvbYtLink");
 const pvbVideoSlotEl = document.getElementById("pvbVideoSlot");
-const pvbMinBtn = document.getElementById("pvbMinBtn");
 const pvbDockBtn = document.getElementById("pvbDockBtn");
 const pvbCloseBtn = document.getElementById("pvbCloseBtn");
-
-function injectUniversalMinimizeStyles() {
-  if (document.getElementById("universalMinimizeStyle")) return;
-  const style = document.createElement("style");
-  style.id = "universalMinimizeStyle";
-  style.textContent = `
-    #persistentVideoBar.active.is-minimized {
-      max-height: 76px;
-      padding: 8px 10px;
-      overflow: hidden;
-    }
-    #persistentVideoBar.active.is-minimized .pvb-video-wrap,
-    #persistentVideoBar.active.is-minimized #pvbVideoSlot,
-    #persistentVideoBar.active.is-minimized iframe {
-      display: none !important;
-    }
-    .card-inline-min-btn {
-      margin-left: auto;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border, rgba(148, 163, 184, 0.35));
-      background: var(--surface-2, rgba(30, 41, 59, 0.85));
-      color: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .card-inline-min-btn:hover {
-      opacity: 0.9;
-    }
-  `;
-  document.head.appendChild(style);
-}
-function syncPvbMinimizeUI() {
-  if (!pvbEl) return;
-  pvbEl.classList.toggle("is-minimized", videoMinimized);
-  if (pvbMinBtn) {
-    pvbMinBtn.style.display = "inline-flex";
-    pvbMinBtn.textContent = videoMinimized ? "Perbesar" : "Minimize";
-    pvbMinBtn.setAttribute("aria-pressed", String(videoMinimized));
-  }
-}
-
-function ensureCardMinimizeButton(cardSlot) {
-  if (!cardSlot) return;
-  const box = cardSlot.closest(".video-box");
-  if (!box) return;
-  let btn = box.querySelector(".card-inline-min-btn");
-  if (!btn) {
-    btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "card-inline-min-btn";
-    btn.textContent = "Minimize";
-    btn.title = "Perkecil video ke bar ringkas";
-    btn.addEventListener("click", e => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!activeVideoModuleId) return;
-      videoDockedInCard = false;
-      videoMinimized = true;
-      renderCards();
-    });
-    const topbar = box.querySelector(".video-topbar");
-    if (topbar) {
-      topbar.appendChild(btn);
-    } else {
-      box.prepend(btn);
-    }
-  }
-}
 
 function ensureVideoIframe(ytId, title) {
   let iframe = pvbVideoSlotEl.querySelector("iframe") || document.querySelector(`iframe[data-yt-id="${ytId}"]`);
@@ -664,9 +592,8 @@ function ensureVideoIframe(ytId, title) {
 
 function placeVideoPlayer(item) {
   if (!item || !item.ytId) {
-    videoMinimized = false;
-    syncPvbMinimizeUI();
     pvbEl.classList.remove("active");
+    document.body.classList.remove("has-persistent-video");
     pvbVideoSlotEl.innerHTML = "";
     return;
   }
@@ -676,18 +603,16 @@ function placeVideoPlayer(item) {
 
   const cardSlot = videoDockedInCard ? document.getElementById(`card-video-slot-${item.id}`) : null;
   if (cardSlot) {
-    videoMinimized = false;
-    syncPvbMinimizeUI();
     pvbEl.classList.remove("active");
+    document.body.classList.remove("has-persistent-video");
     if (iframe.parentElement !== cardSlot) {
       cardSlot.innerHTML = "";
       cardSlot.appendChild(iframe);
     }
-    ensureCardMinimizeButton(cardSlot);
-    pvbDockBtn.textContent = "Sematan Atas";
+    pvbDockBtn.textContent = "Sematan Bawah";
   } else {
     pvbEl.classList.add("active");
-    syncPvbMinimizeUI();
+    document.body.classList.add("has-persistent-video");
     if (iframe.parentElement !== pvbVideoSlotEl) {
       pvbVideoSlotEl.innerHTML = "";
       pvbVideoSlotEl.appendChild(iframe);
@@ -696,26 +621,8 @@ function placeVideoPlayer(item) {
   }
 }
 
-function handleMinimizeToggle() {
-  if (!activeVideoModuleId) return;
-  if (videoDockedInCard) {
-    videoDockedInCard = false;
-    videoMinimized = true;
-    renderCards();
-    return;
-  }
-  videoMinimized = !videoMinimized;
-  syncPvbMinimizeUI();
-}
-
-if (pvbMinBtn) {
-  pvbMinBtn.addEventListener("click", handleMinimizeToggle);
-}
-
 pvbDockBtn.addEventListener("click", () => {
   videoDockedInCard = !videoDockedInCard;
-  videoMinimized = false;
-  syncPvbMinimizeUI();
   if (activeVideoModuleId) {
     openPanels[activeVideoModuleId] = videoDockedInCard ? "video" : (openPanels[activeVideoModuleId] || "terms");
   }
@@ -725,9 +632,8 @@ pvbDockBtn.addEventListener("click", () => {
 pvbCloseBtn.addEventListener("click", () => {
   activeVideoModuleId = null;
   videoDockedInCard = false;
-  videoMinimized = false;
-  syncPvbMinimizeUI();
   pvbEl.classList.remove("active");
+  document.body.classList.remove("has-persistent-video");
   pvbVideoSlotEl.innerHTML = "";
   renderCards();
 });
@@ -930,11 +836,9 @@ window.toggleDrawer = function(id, tabName) {
     if (activeVideoModuleId === id && openPanels[id] === "video") {
       openPanels[id] = null;
       videoDockedInCard = false;
-      videoMinimized = false;
     } else {
       activeVideoModuleId = id;
       videoDockedInCard = true;
-      videoMinimized = false;
       openPanels[id] = "video";
       focusedTopicId = id;
     }
@@ -1461,5 +1365,3 @@ if (copyWatchProofBtn) {
 updateAuthUI();
 updateProgress();
 renderCards();
-
-

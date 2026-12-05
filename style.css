@@ -895,38 +895,6 @@ body.light-mode .slide-hero {
 
 .persistent-video-bar.active { display: block; }
 
-.persistent-video-bar.active.is-minimized {
-  position: fixed;
-  right: 16px;
-  bottom: 74px;
-  width: min(290px, calc(100vw - 32px));
-  z-index: 65;
-  margin-bottom: 0;
-  padding: 9px 10px;
-  border-radius: 14px;
-  box-shadow: var(--shadow-float);
-}
-
-.persistent-video-bar.active.is-minimized .pvb-header {
-  margin-bottom: 6px;
-  gap: 4px;
-}
-
-.persistent-video-bar.active.is-minimized .pvb-title {
-  font-size: 11px;
-}
-
-.persistent-video-bar.active.is-minimized .pvb-actions {
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.persistent-video-bar.active.is-minimized .ext-yt-link,
-.persistent-video-bar.active.is-minimized .pvb-actions button {
-  padding: 4px 7px !important;
-  font-size: 10px !important;
-}
-
 .pvb-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .pvb-title-wrap { min-width: 0; flex: 1; }
 .pvb-title { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1844,93 +1812,31 @@ body.focus-mode .focus-toolbar { display: flex; }
     margin: 0 !important;
     padding: 0 !important;
   }
-/* Video full kiri-kanan tanpa bingkai & tidak mengecil di layar lebar */
-.persistent-video-bar.active,
-.persistent-video-bar.active.is-minimized {
-  position: static !important;
-  left: auto !important;
-  right: auto !important;
-  bottom: auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 0 14px 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  z-index: auto !important;
+/* Step 3: Persistent Video Bar full kiri-kanan tanpa bingkai & nempel di bawah */
+.persistent-video-bar,
+.persistent-video-bar .video-box,
+.persistent-video-bar iframe {
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.persistent-video-bar .pvb-minimize-btn {
-  display: none !important;
+.persistent-video-bar.active {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  margin: 0;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-.persistent-video-bar .video-box {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+body.has-persistent-video {
+  padding-bottom: 280px;
 }
-
-.persistent-video-bar .video-aspect {
-  width: 100% !important;
-  max-width: 100% !important;
-  padding-bottom: 56.25% !important;
-  height: 0 !important;
-  max-height: none !important;
-  aspect-ratio: auto !important;
-}/* Video terkunci di dasar layar, full kiri-kanan tanpa bingkai */
-.persistent-video-bar.active,
-.persistent-video-bar.active.is-minimized {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #000000 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.6) !important;
-  z-index: 80 !important;
-}
-
-.persistent-video-bar .pvb-minimize-btn {
-  display: none !important;
-}
-
-.persistent-video-bar .pvb-header {
-  padding: 6px 12px;
-  margin-bottom: 0;
-}
-
-.persistent-video-bar .video-box {
-  background: #000000 !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-.persistent-video-bar .video-aspect {
-  position: relative !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  padding-bottom: 0 !important;
-  height: auto !important;
-  aspect-ratio: 16 / 9 !important;
-  max-height: 30vh !important;
-}
-.persistent-video-bar .video-aspect iframe {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  max-height: none !important;
-  border-radius: 0 !important;
-}
-body.has-bottom-video-dock {
-  padding-bottom: 260px;
-  }
