@@ -1391,9 +1391,10 @@ body.focus-mode .focus-toolbar { display: flex; }
   .credit-box .members { font-size: 0.88rem; color: #f1f5f9; line-height: 1.5; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
   .credit-box .prodi { font-size: 0.9rem; font-weight: 800; color: #93c5fd; margin-top: 5px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75); }
   .building-side { position: absolute; bottom: -18px; width: 55%; height: 245px; margin-bottom: 0; z-index: 1; pointer-events: none; overflow: visible; }
+  .building-side.right { right: -24px; height: 245px; bottom: -18px; justify-content: flex-end; }
   .building-side.left { left: -24px; justify-content: flex-start; }
-  .building-side.right { right: -24px; justify-content: flex-end; }
   .building-side img { max-width: none; max-height: none; width: 170%; height: 100%; object-fit: contain; object-position: center bottom; transform: scale(1.16); transform-origin: center bottom; opacity: 0.44; filter: saturate(0.85) contrast(1.02) drop-shadow(0 8px 20px rgba(2, 6, 23, 0.28)); }
+  .building-side.right img { transform: scale(1.16); opacity: 0.44; }
   #cardsContainer { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
   .topic-card { margin-bottom: 0; height: 100%; }
 }
