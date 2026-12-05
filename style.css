@@ -1880,6 +1880,48 @@ body.focus-mode .focus-toolbar { display: flex; }
   height: 0 !important;
   max-height: none !important;
   aspect-ratio: auto !important;
+}/* Video terkunci di dasar layar, full kiri-kanan tanpa bingkai */
+.persistent-video-bar.active,
+.persistent-video-bar.active.is-minimized {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000000 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.6) !important;
+  z-index: 80 !important;
+}
+
+.persistent-video-bar .pvb-minimize-btn {
+  display: none !important;
+}
+
+.persistent-video-bar .pvb-header {
+  padding: 6px 12px;
+  margin-bottom: 0;
+}
+
+.persistent-video-bar .video-box {
+  background: #000000 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.persistent-video-bar .video-aspect {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding-bottom: 0 !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9 !important;
+  max-height: 30vh !important;
 }
 .persistent-video-bar .video-aspect iframe {
   position: absolute !important;
@@ -1889,3 +1931,6 @@ body.focus-mode .focus-toolbar { display: flex; }
   max-height: none !important;
   border-radius: 0 !important;
 }
+body.has-bottom-video-dock {
+  padding-bottom: 260px;
+  }
