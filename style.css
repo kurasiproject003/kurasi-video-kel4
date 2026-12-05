@@ -1844,3 +1844,15 @@ body.focus-mode .focus-toolbar { display: flex; }
     margin: 0 !important;
     padding: 0 !important;
   }
+/* Sembunyikan tombol Minimize di pemutar video */
+.persistent-video-bar .pvb-actions button[onclick*="toggleMinimize"],
+.persistent-video-bar .pvb-actions button[id*="minimize"],
+.persistent-video-bar .pvb-actions .pvb-minimize-btn {
+  display: none !important;
+}
+  /* Sembunyikan tombol Minimize di pemutar video */
+.persistent-video-bar .pvb-actions button[onclick*="toggleMinimize"],
+.persistent-video-bar .pvb-actions button[id*="minimize"],
+.persistent-video-bar .pvb-actions .pvb-minimize-btn {
+  display: none !important;
+}
