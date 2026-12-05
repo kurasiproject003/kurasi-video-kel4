@@ -78,7 +78,7 @@ function getAllModules() {
   return [...customModules, ...baseModulesData];
 }
 
-// Firebase Setup
+// Firebase Setup (Login Google & Video Komunitas)
 let auth = null;
 let db = null;
 const provider = new GoogleAuthProvider();
@@ -331,138 +331,425 @@ window.shareToWhatsApp = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
   const portalUrl = window.location.href;
-  const pengirim = item.contributor ? `\nRekomendasi: *${item.contributor}*` : "";
+  const pengirim = item.contributor ? `
+Rekomendasi: *${item.contributor}*` : "";
   const msg =
-    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*\n` +
-    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}\n` +
-    `Topik: *${item.title}*\n` +
-    `YouTube: https://www.youtube.com/watch?v=${item.ytId}\n` +
+    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*
+` +
+    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}
+` +
+    `Topik: *${item.title}*
+` +
+    `YouTube: https://www.youtube.com/watch?v=${item.ytId}
+` +
     `Portal: ${portalUrl}`;
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener,noreferrer");
 };
 
-// Weekly Tasks Persistence & Custom Task -> Google Tasks
-const weeklyCardEl = document.getElementById("weeklyCard");
-const weeklyToggleBtn = document.getElementById("weeklyToggleBtn");
-const weeklyToggleLabel = document.getElementById("weeklyToggleLabel");
+// ============================================================
+// JADWAL KULIAH BESOK + DETAIL TUGAS & SEMUA JADWAL
+// ============================================================
+const TTC_SCHEDULE_KEY = "unpam_ttc_schedule_v1";
+const TTC_TASKS_KEY = "unpam_ttc_tasks_v1";
+const TTC_LOCK_KEY = "unpam_ttc_locked_v1";
 
-function setWeeklyCollapsed(collapsed) {
-  weeklyCardEl.classList.toggle("collapsed", collapsed);
-  weeklyToggleBtn.setAttribute("aria-expanded", String(!collapsed));
-  weeklyToggleLabel.textContent = collapsed ? "Buka" : "Sembunyikan";
-  localStorage.setItem("hcdt_weekly_collapsed", collapsed ? "1" : "0");
+const TTC_HARI_BY_JS_DAY = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+const TTC_ORDERED_DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+const TTC_MATKUL_LIST = [
+  "Dasar Teknik Elektro",
+  "Kalkulus Dasar",
+  "Fisika",
+  "Aljabar Linear",
+  "Kimia",
+  "Pemrograman Dasar",
+  "Basic English for International Communication (BEIC)",
+  "Bahasa Indonesia",
+  "Pendidikan Kewarganegaraan (PKn)"
+];
+
+function loadTtcSchedule() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TTC_SCHEDULE_KEY) || "null");
+    const base = { Senin: [], Selasa: [], Rabu: [], Kamis: [], Jumat: [], Sabtu: [], Minggu: [] };
+    TTC_ORDERED_DAYS.forEach(hari => {
+      base[hari] = Array.isArray(raw?.[hari]) ? raw[hari] : [];
+    });
+    return base;
+  } catch {
+    return { Senin: [], Selasa: [], Rabu: [], Kamis: [], Jumat: [], Sabtu: [], Minggu: [] };
+  }
 }
 
-const savedWeeklyCollapsed = localStorage.getItem("hcdt_weekly_collapsed");
-setWeeklyCollapsed(savedWeeklyCollapsed === null ? true : savedWeeklyCollapsed === "1");
+let ttcSchedule = loadTtcSchedule();
+let ttcTasks = JSON.parse(localStorage.getItem(TTC_TASKS_KEY) || "{}");
+let ttcLocked = localStorage.getItem(TTC_LOCK_KEY) === null
+  ? true
+  : localStorage.getItem(TTC_LOCK_KEY) === "true";
 
-weeklyToggleBtn.addEventListener("click", () => {
-  const isCurrentlyCollapsed = weeklyCardEl.classList.contains("collapsed");
-  setWeeklyCollapsed(!isCurrentlyCollapsed);
-});
+let showAllSchedules = false;
+let selectedCourseForDetail = null;
+let selectedDayForDetail = null;
 
-const customTaskCourseEl = document.getElementById("customTaskCourse");
-const customTaskNoteEl = document.getElementById("customTaskNote");
+function getTodayHariName() {
+  return TTC_HARI_BY_JS_DAY[new Date().getDay()] || "Senin";
+}
 
-customTaskCourseEl.value = localStorage.getItem("hcdt_custom_task_course") || "";
-customTaskNoteEl.value = localStorage.getItem("hcdt_custom_task_note") || "";
+function getTomorrowHariName() {
+  return TTC_HARI_BY_JS_DAY[(new Date().getDay() + 1) % 7] || "Senin";
+}
 
-const catChipBtns = document.querySelectorAll(".task-cat-chip");
+function saveTtcData() {
+  localStorage.setItem(TTC_SCHEDULE_KEY, JSON.stringify(ttcSchedule));
+  localStorage.setItem(TTC_TASKS_KEY, JSON.stringify(ttcTasks));
+  localStorage.setItem(TTC_LOCK_KEY, String(ttcLocked));
+}
 
-function syncCategoryChipActiveState() {
-  const val = customTaskNoteEl.value;
-  catChipBtns.forEach(btn => {
+function getCourseTasks(courseName) {
+  return Array.isArray(ttcTasks[courseName]) ? ttcTasks[courseName] : [];
+}
+
+function renderAllSchedulesGrid() {
+  const allBox = document.getElementById("ttcAllScheduleBox");
+  const toggleAllBtn = document.getElementById("ttcToggleAllBtn");
+  if (!allBox) return;
+
+  if (toggleAllBtn) {
+    toggleAllBtn.textContent = showAllSchedules ? "Tutup Semua Jadwal" : "Semua Jadwal";
+    toggleAllBtn.classList.toggle("active-view", showAllSchedules);
+  }
+
+  if (!showAllSchedules || !ttcLocked) {
+    allBox.style.display = "none";
+    return;
+  }
+
+  allBox.style.display = "grid";
+  const todayHari = getTodayHariName();
+  const tomorrowHari = getTomorrowHariName();
+
+  allBox.innerHTML = TTC_ORDERED_DAYS.map(hari => {
+    const items = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
+    const isTomorrow = hari === tomorrowHari;
+    const isToday = hari === todayHari;
+
+    let tagHtml = "";
+    if (isTomorrow) {
+      tagHtml = `<span class="ttc-tomorrow-tag">Besok</span>`;
+    } else if (isToday) {
+      tagHtml = `<span class="ttc-today-tag">Hari Ini</span>`;
+    }
+
+    return `
+      <div class="ttc-day-card ${isTomorrow ? "is-tomorrow" : ""}">
+        <div class="ttc-day-card-head">
+          <span>${hari}</span>
+          ${tagHtml}
+        </div>
+        ${items.length === 0
+          ? `<div style="font-size:12px; color:var(--text-muted);">Kosong</div>`
+          : items.map(it => {
+              const pending = getCourseTasks(it.course).filter(t => !t.done).length;
+              return `
+                <button type="button" class="ttc-day-course-btn" onclick="openCourseTaskDetail('${it.course.replace(/'/g, "\'")}', '${hari}')">
+                  <strong>${it.course}</strong>
+                  ${it.jam ? `<br><small style="color:var(--text-muted);">${it.jam}</small>` : ""}
+                  ${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                </button>
+              `;
+            }).join("")}
+      </div>
+    `;
+  }).join("");
+}
+
+function renderTaskDetailPanel() {
+  const panel = document.getElementById("ttcDetailPanel");
+  const titleEl = document.getElementById("ttcSelectedCourseTitle");
+  const dayLabelEl = document.getElementById("ttcDetailDayLabel");
+  const listEl = document.getElementById("ttcTaskItemsList");
+  if (!panel) return;
+
+  if (!selectedCourseForDetail) {
+    panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "block";
+  if (titleEl) titleEl.textContent = selectedCourseForDetail;
+  if (dayLabelEl) {
+    dayLabelEl.textContent = selectedDayForDetail
+      ? `Detail & Daftar Tugas (${selectedDayForDetail})`
+      : "Detail & Daftar Tugas";
+  }
+
+  const tasks = getCourseTasks(selectedCourseForDetail);
+  if (!listEl) return;
+
+  if (tasks.length === 0) {
+    listEl.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted);">Belum ada tugas tercatat untuk mata kuliah ini.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = tasks.map(t => `
+    <div class="ttc-task-row">
+      <div class="ttc-task-left">
+        <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTtcTask('${t.id}')" />
+        <span class="${t.done ? "ttc-task-done" : ""}">
+          ${t.text}${t.deadline ? ` <em style="color:var(--accent-text);">(${t.deadline})</em>` : ""}
+        </span>
+      </div>
+      <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="deleteTtcTask('${t.id}')">Hapus</button>
+    </div>
+  `).join("");
+}
+
+function renderWeeklyScheduleEditor() {
+  const editorEl = document.getElementById("ttcWeeklyEditor");
+  if (!editorEl) return;
+
+  editorEl.innerHTML = TTC_ORDERED_DAYS.map(hari => {
+    const items = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
+    return `
+      <div class="ttc-editor-day">
+        <div class="ttc-editor-day-title">${hari}</div>
+        ${items.length === 0
+          ? `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">Belum ada matkul</div>`
+          : items.map((it, idx) => `
+            <div class="ttc-editor-item">
+              <span>${it.course}${it.jam ? ` <small>(${it.jam})</small>` : ""}</span>
+              <button type="button" class="ttc-editor-del" onclick="removeTtcDayCourse('${hari}', ${idx})" title="Hapus">&#10005;</button>
+            </div>
+          `).join("")}
+        <select id="ttc-sel-${hari}" style="margin-top:4px;">
+          ${TTC_MATKUL_LIST.map(m => `<option value="${m}">${m}</option>`).join("")}
+        </select>
+        <input type="text" id="ttc-jam-${hari}" placeholder="Jam (opsional, mis. 08.00-09.40)" style="margin-top:5px;" />
+        <button type="button" class="ttc-btn ttc-btn-ghost" style="width:100%; margin-top:6px;" onclick="addTtcDayCourse('${hari}')">+ Tambah ke ${hari}</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderTomorrowSection() {
+  const todayHari = getTodayHariName();
+  const tomorrowHari = getTomorrowHariName();
+
+  const headingEl = document.getElementById("ttcHeading");
+  const todayPillEl = document.getElementById("ttcTodayPill");
+  const subEl = document.getElementById("ttcSubInfo");
+  const listEl = document.getElementById("tomorrowCourseList");
+  const badgeEl = document.getElementById("ttcLockBadge");
+  const editBtn = document.getElementById("ttcEditToggleBtn");
+  const saveBtn = document.getElementById("ttcSaveLockBtn");
+  const editorEl = document.getElementById("ttcWeeklyEditor");
+
+  if (headingEl) headingEl.textContent = `Jadwal Kuliah Besok (${tomorrowHari})`;
+  if (todayPillEl) todayPillEl.textContent = `Hari ini: ${todayHari}`;
+  if (badgeEl) {
+    badgeEl.textContent = ttcLocked ? "Terkunci" : "Mode Edit";
+    badgeEl.classList.toggle("editing", !ttcLocked);
+  }
+  if (editBtn) editBtn.textContent = ttcLocked ? "Edit Jadwal" : "Batal Edit";
+  if (saveBtn) saveBtn.style.display = ttcLocked ? "none" : "inline-block";
+  if (editorEl) editorEl.style.display = ttcLocked ? "none" : "grid";
+
+  const besokCourses = Array.isArray(ttcSchedule[tomorrowHari]) ? ttcSchedule[tomorrowHari] : [];
+  if (subEl) {
+    subEl.textContent = besokCourses.length > 0
+      ? `Ada ${besokCourses.length} mata kuliah untuk ${tomorrowHari}. Klik mata kuliah untuk melihat atau menambah tugas.`
+      : `Belum ada jadwal kuliah untuk ${tomorrowHari}. Klik "Edit Jadwal" untuk menyusun jadwal mingguan.`;
+  }
+
+  if (listEl) {
+    if (besokCourses.length === 0) {
+      listEl.innerHTML = `
+        <div style="font-size:12.5px; color:var(--text-muted); padding:6px 2px;">
+          Tidak ada mata kuliah terjadwal pada <b>${tomorrowHari}</b>.
+        </div>
+      `;
+    } else {
+      listEl.innerHTML = besokCourses.map(item => {
+        const tasks = getCourseTasks(item.course);
+        const pendingCount = tasks.filter(t => !t.done).length;
+        const isSelected = selectedCourseForDetail === item.course;
+
+        return `
+          <button type="button" class="tomorrow-item-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\'")}', '${tomorrowHari}')">
+            <div class="tomorrow-item-top">
+              <span>${item.course}</span>
+              <span class="tomorrow-task-count">${pendingCount} tugas aktif</span>
+            </div>
+            <div class="tomorrow-item-meta">
+              ${item.jam ? `Jam: ${item.jam} &bull; ` : ""}Klik untuk info tugas &amp; pengingat
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+  }
+
+  if (!ttcLocked) {
+    showAllSchedules = false;
+    renderWeeklyScheduleEditor();
+  }
+  renderAllSchedulesGrid();
+  renderTaskDetailPanel();
+}
+
+window.openCourseTaskDetail = function(courseName, dayName) {
+  selectedCourseForDetail = courseName;
+  selectedDayForDetail = dayName || getTomorrowHariName();
+  renderTomorrowSection();
+};
+
+window.toggleTtcTask = function(taskId) {
+  if (!selectedCourseForDetail) return;
+  ttcTasks[selectedCourseForDetail] = getCourseTasks(selectedCourseForDetail).map(t =>
+    t.id === taskId ? { ...t, done: !t.done } : t
+  );
+  saveTtcData();
+  renderTomorrowSection();
+};
+
+window.deleteTtcTask = function(taskId) {
+  if (!selectedCourseForDetail) return;
+  ttcTasks[selectedCourseForDetail] = getCourseTasks(selectedCourseForDetail).filter(t => t.id !== taskId);
+  saveTtcData();
+  renderTomorrowSection();
+};
+
+window.addTtcDayCourse = function(hari) {
+  if (ttcLocked) return;
+  const sel = document.getElementById(`ttc-sel-${hari}`);
+  const jamEl = document.getElementById(`ttc-jam-${hari}`);
+  const course = (sel?.value || "").trim();
+  const jam = (jamEl?.value || "").trim();
+  if (!course) return;
+  ttcSchedule[hari] = [...(ttcSchedule[hari] || []), { course, jam }];
+  if (jamEl) jamEl.value = "";
+  renderWeeklyScheduleEditor();
+  showToast(`Ditambahkan ke ${hari}. Klik Simpan & Kunci!`);
+};
+
+window.removeTtcDayCourse = function(hari, idx) {
+  if (ttcLocked) return;
+  ttcSchedule[hari] = (ttcSchedule[hari] || []).filter((_, i) => i !== idx);
+  renderWeeklyScheduleEditor();
+};
+
+const ttcNewTaskInputEl = document.getElementById("ttcNewTaskInput");
+const ttcCatChipBtns = document.querySelectorAll("#ttcCategoryChips .task-cat-chip");
+
+function syncTtcCategoryChips() {
+  if (!ttcNewTaskInputEl) return;
+  const val = ttcNewTaskInputEl.value;
+  ttcCatChipBtns.forEach(btn => {
     btn.classList.toggle("active", val.includes(btn.dataset.prefix.trim()));
   });
 }
 
-catChipBtns.forEach(btn => {
+ttcCatChipBtns.forEach(btn => {
   btn.addEventListener("click", () => {
+    if (!ttcNewTaskInputEl) return;
     const prefix = btn.dataset.prefix;
-    const trimmedPrefix = prefix.trim();
-    const currentVal = customTaskNoteEl.value;
-    if (currentVal.includes(trimmedPrefix)) {
-      const escaped = trimmedPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const nextVal = currentVal
-        .replace(new RegExp(`\\s*${escaped}\\s*`, "g"), " ")
-        .replace(/^\s+|\s+$/g, "")
-        .replace(/\s{2,}/g, " ");
-      customTaskNoteEl.value = nextVal;
+    const trimmed = prefix.trim();
+    const current = ttcNewTaskInputEl.value;
+    if (current.includes(trimmed)) {
+      const escaped = trimmed.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      ttcNewTaskInputEl.value = current
+        .replace(new RegExp(`\s*${escaped}\s*`, "g"), " ")
+        .trim();
     } else {
-      customTaskNoteEl.value = prefix + currentVal;
+      ttcNewTaskInputEl.value = prefix + current;
     }
-    localStorage.setItem("hcdt_custom_task_note", customTaskNoteEl.value);
-    syncCategoryChipActiveState();
-    customTaskNoteEl.focus();
+    syncTtcCategoryChips();
+    ttcNewTaskInputEl.focus();
   });
 });
 
-const coursePickBtns = document.querySelectorAll(".course-inline-chip");
+ttcNewTaskInputEl?.addEventListener("input", syncTtcCategoryChips);
 
-function syncCourseChipActiveState() {
-  const val = customTaskCourseEl.value.trim().toLowerCase();
-  coursePickBtns.forEach(btn => {
-    btn.classList.toggle("active", Boolean(val) && btn.dataset.course.toLowerCase() === val);
-  });
+document.getElementById("ttcAddTaskBtn")?.addEventListener("click", () => {
+  if (!selectedCourseForDetail) return;
+  const dlInput = document.getElementById("ttcNewTaskDeadline");
+  const text = (ttcNewTaskInputEl?.value || "").trim();
+  const deadline = (dlInput?.value || "").trim();
+  if (!text) {
+    showToast("Tulis keterangan tugas terlebih dahulu!");
+    return;
+  }
+
+  const existing = getCourseTasks(selectedCourseForDetail);
+  ttcTasks[selectedCourseForDetail] = [
+    ...existing,
+    { id: "task-" + Date.now(), text, deadline, done: false }
+  ];
+  if (ttcNewTaskInputEl) ttcNewTaskInputEl.value = "";
+  if (dlInput) dlInput.value = "";
+  syncTtcCategoryChips();
+  saveTtcData();
+  renderTomorrowSection();
+  showToast("Tugas tersimpan!");
+});
+
+document.getElementById("ttcCloseDetailBtn")?.addEventListener("click", () => {
+  selectedCourseForDetail = null;
+  selectedDayForDetail = null;
+  renderTomorrowSection();
+});
+
+function buildTtcReminderText() {
+  const dayLabel = selectedDayForDetail || getTomorrowHariName();
+  const course = selectedCourseForDetail || "Jadwal Kuliah";
+  const pendingTasks = getCourseTasks(course).filter(t => !t.done);
+  if (pendingTasks.length > 0) {
+    const lines = pendingTasks.map(t => `- ${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("
+");
+    return `[${dayLabel} - ${course}]
+${lines}
+Portal: ${window.location.href}`;
+  }
+  return `[${dayLabel} - ${course}] Persiapan materi & tugas kuliah — ${window.location.href}`;
 }
 
-coursePickBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    customTaskCourseEl.value = btn.dataset.course;
-    localStorage.setItem("hcdt_custom_task_course", customTaskCourseEl.value);
-    syncCourseChipActiveState();
+document.getElementById("ttcCopyTaskBtn")?.addEventListener("click", () => {
+  const txt = buildTtcReminderText();
+  navigator.clipboard?.writeText(txt).then(() => {
+    showToast("Pengingat tugas disalin!");
   });
 });
 
-customTaskCourseEl.addEventListener("input", () => {
-  localStorage.setItem("hcdt_custom_task_course", customTaskCourseEl.value);
-  syncCourseChipActiveState();
-});
-syncCourseChipActiveState();
-
-customTaskNoteEl.addEventListener("input", () => {
-  localStorage.setItem("hcdt_custom_task_note", customTaskNoteEl.value);
-  syncCategoryChipActiveState();
-});
-syncCategoryChipActiveState();
-
-function buildWeeklyTaskText() {
-  const matkul = customTaskCourseEl.value.trim();
-  const catatan = customTaskNoteEl.value.trim();
-  if (matkul && catatan) {
-    return `[${matkul}] ${catatan} — Portal Kurasi Kel. 4 (${window.location.href})`;
-  }
-  if (matkul) {
-    return `[${matkul}] Tonton video kurasi & selesaikan tugas pekan ini — ${window.location.href}`;
-  }
-  if (catatan) {
-    return `${catatan} — Portal Kurasi Kel. 4 (${window.location.href})`;
-  }
-  return `Pengingat Mingguan Portal Kurasi Kuliah (Kel. 4): Cek update video materi pekan ini & kerjakan tugas kuliah — ${window.location.href}`;
-}
-
-document.querySelectorAll(".weekly-cb").forEach(cb => {
-  const key = "hcdt_weekly_" + cb.dataset.wid;
-  cb.checked = localStorage.getItem(key) === "true";
-  cb.addEventListener("change", () => localStorage.setItem(key, cb.checked));
-});
-
-document.getElementById("syncGoogleTasksBtn").addEventListener("click", () => {
-  const teks = buildWeeklyTaskText();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(teks).catch(() => {});
-  }
-  showToast("Tugas disalin! Tinggal tempel di Google Tasks");
+document.getElementById("ttcOpenGTasksBtn")?.addEventListener("click", () => {
+  const txt = buildTtcReminderText();
+  navigator.clipboard?.writeText(txt).catch(() => {});
+  showToast("Teks disalin! Tinggal tempel di Google Tasks");
   window.open("https://tasks.google.com/", "_blank", "noopener,noreferrer");
 });
 
-document.getElementById("copyWeeklyTaskBtn").addEventListener("click", () => {
-  const teks = buildWeeklyTaskText();
-  navigator.clipboard.writeText(teks).then(() => {
-    showToast("Teks pengingat tugas disalin!");
-  });
+document.getElementById("ttcToggleAllBtn")?.addEventListener("click", () => {
+  showAllSchedules = !showAllSchedules;
+  renderAllSchedulesGrid();
+});
+
+document.getElementById("ttcEditToggleBtn")?.addEventListener("click", () => {
+  if (!ttcLocked) {
+    ttcSchedule = loadTtcSchedule();
+    ttcLocked = true;
+    saveTtcData();
+    showToast("Perubahan dibatalkan, jadwal tetap terkunci");
+  } else {
+    ttcLocked = false;
+  }
+  renderTomorrowSection();
+});
+
+document.getElementById("ttcSaveLockBtn")?.addEventListener("click", () => {
+  ttcLocked = true;
+  saveTtcData();
+  renderTomorrowSection();
+  showToast("Jadwal mingguan disimpan & dikunci!");
 });
 
 // Pengaturan Tema Gelap & Terang
@@ -624,7 +911,7 @@ function placeVideoPlayer(item) {
 pvbDockBtn.addEventListener("click", () => {
   videoDockedInCard = !videoDockedInCard;
   if (activeVideoModuleId) {
-    openPanels[activeVideoModuleId] = videoDockedInCard ? "video" : (openPanels[activeVideoModuleId] || "terms");
+    openPanels[activeVideoModuleId] = videoDockedInCard ? "video" : (openPanels[activeVideoModuleId] || null);
   }
   renderCards();
 });
@@ -640,7 +927,8 @@ pvbCloseBtn.addEventListener("click", () => {
 
 function formatSingleParagraphSummary(item) {
   const cleanSummary = (item.summary || "")
-    .replace(/\s*\n+\s*/g, " ")
+    .replace(/\s*
++\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
   const firstTerm = (item.glossary && item.glossary[0]) ? item.glossary[0].term : "";
@@ -830,22 +1118,22 @@ function renderCards() {
   placeVideoPlayer(playingItem);
 }
 
+// Klik tombol "Video" langsung mengunci pemutar di bilah bawah layar
 window.toggleDrawer = function(id, tabName) {
   const item = getAllModules().find(m => m.id === id);
   if (tabName === "video") {
-    if (activeVideoModuleId === id && openPanels[id] === "video") {
-      openPanels[id] = null;
+    if (activeVideoModuleId === id && !videoDockedInCard) {
+      activeVideoModuleId = null;
       videoDockedInCard = false;
+      openPanels[id] = null;
     } else {
       activeVideoModuleId = id;
-      videoDockedInCard = true;
-      openPanels[id] = "video";
-      focusedTopicId = id;
+      videoDockedInCard = false;
+      if (openPanels[id] === "video") {
+        openPanels[id] = null;
+      }
     }
     renderCards();
-    if (focusedTopicId === id) {
-      scrollToCardsSection();
-    }
     return;
   }
 
@@ -863,7 +1151,9 @@ window.toggleDrawer = function(id, tabName) {
 window.copySummary = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
-  navigator.clipboard.writeText(`${item.title}\n\n${item.summary}`).then(() => {
+  navigator.clipboard.writeText(`${item.title}
+
+${item.summary}`).then(() => {
     showToast("Ringkasan disalin!");
   });
 };
@@ -1043,7 +1333,7 @@ cardsContainer.addEventListener("click", e => {
   }
 });
 
-// Konfirmasi keamanan sebelum menghapus grup / video agar tidak terhapus tidak sengaja
+// Konfirmasi keamanan sebelum menghapus video custom agar tidak terhapus tidak sengaja
 document.addEventListener("click", function(e) {
   const btn = e.target.closest("button, a, [role='button']");
   if (!btn) return;
@@ -1051,25 +1341,11 @@ document.addEventListener("click", function(e) {
     delete btn.dataset.confirmedDelete;
     return;
   }
-  const text = (btn.textContent || "").trim().toLowerCase();
-  const aria = (btn.getAttribute("aria-label") || btn.title || "").toLowerCase();
   const cls = (btn.className || "").toString().toLowerCase();
-
-  const isGroupContext = Boolean(btn.closest("[id*='group'], [class*='group'], [id*='grup'], [class*='grup']"));
-  const isDeleteBtn =
-    cls.includes("del-custom-btn") ||
-    text === "hapus" ||
-    text === "hapus grup" ||
-    text === "hapus group" ||
-    aria.includes("hapus");
-
-  if (isDeleteBtn) {
+  if (cls.includes("del-custom-btn")) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    const promptMsg = isGroupContext
-      ? "Yakin menghapus group ini? Data tugas di dalamnya akan ikut terhapus."
-      : "Yakin ingin menghapus item ini?";
-    if (window.confirm(promptMsg)) {
+    if (window.confirm("Yakin ingin menghapus video rekomendasi ini?")) {
       btn.dataset.confirmedDelete = "1";
       btn.click();
     }
@@ -1123,12 +1399,12 @@ document.addEventListener("click", e => {
   }
 });
 
-// Interaksi Panduan Slide 2 & Slide 3 (tanpa subyek orang pertama)
+// Interaksi Panduan Slide 2 & Slide 3
 const mascotKhusnulImg = document.getElementById("mascotKhusnulImg");
 const animeBubbleBtn = document.getElementById("animeBubbleBtn");
 const khusnulLines = [
   "Pilih mata kuliah lewat kolom pencarian di atas, lalu pelajari video berdampingan dengan ringkasan konsep dan glosarium istilah.",
-  "Tips belajar efektif: buka tab Ringkasan atau Istilah saat video diputar agar pemutar tetap aktif di bagian atas layar."
+  "Tips belajar efektif: buka tab Ringkasan atau Istilah saat video diputar agar pemutar tetap mengunci di bagian bawah layar."
 ];
 let khusnulIdx = 0;
 
@@ -1143,8 +1419,8 @@ if (animeBubbleBtn) animeBubbleBtn.addEventListener("click", cycleKhusnulTip);
 const mascotStefanusImg = document.getElementById("mascotStefanusImg");
 const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
 const stefanusLines = [
-  "Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.",
-  "Tips produktivitas: gunakan label mata kuliah dan kategori tugas agar format salinan ke Google Tasks tersusun rapi."
+  "Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.",
+  "Tips produktivitas: klik mata kuliah pada Jadwal Kuliah Besok atau tombol Semua Jadwal untuk mengecek catatan tugas."
 ];
 let stefanusIdx = 0;
 
@@ -1362,6 +1638,7 @@ if (copyWatchProofBtn) {
   });
 }
 
+renderTomorrowSection();
 updateAuthUI();
 updateProgress();
 renderCards();

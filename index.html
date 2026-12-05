@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
   <title>Portal Kurasi Video Pembelajaran • Teknik Elektro UNPAM</title>
-  <link rel="stylesheet" href="./group-tugas.css" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -211,7 +210,7 @@
               <span class="guide-step-num">2</span>
               <div>
                 <div class="guide-step-title">Belajar Multitasking Tanpa Jeda</div>
-                <div class="guide-step-desc">Putar <b>Video</b> kurasi, lalu beralih ke tab <b>Ringkasan</b> atau <b>Istilah</b> secara bersamaan—pemutar video tetap aktif di bagian atas layar.</div>
+                <div class="guide-step-desc">Putar <b>Video</b> kurasi, lalu beralih ke tab <b>Ringkasan</b> atau <b>Istilah</b> secara bersamaan—pemutar video tetap mengunci di bagian bawah layar.</div>
               </div>
             </div>
             <div class="guide-step-item">
@@ -241,7 +240,7 @@
       <!-- Slide 3: Panduan Fitur Tambahan & Tugas -->
       <div class="carousel-slide slide-subjects">
         <div class="slide-header">
-          <h3>Manajemen Tugas &amp; Kolaborasi (2/2)</h3>
+          <h3>Jadwal Kuliah &amp; Manajemen Tugas (2/2)</h3>
           <span>&larr; Geser ke panduan awal</span>
         </div>
         <div class="guide-slide-wrap">
@@ -249,8 +248,8 @@
             <div class="guide-step-item">
               <span class="guide-step-num">4</span>
               <div>
-                <div class="guide-step-title">Sinkronisasi Agenda ke Google Tasks</div>
-                <div class="guide-step-desc">Buka panel <b>Pengingat &amp; Update Mingguan</b>, pilih label mata kuliah dan kategori tugas, lalu salin format pengingat siap tempel ke Google Tasks.</div>
+                <div class="guide-step-title">Jadwal Kuliah Besok &amp; Daftar Tugas</div>
+                <div class="guide-step-desc">Susun dan kunci jadwal kuliah mingguanmu; kartu utama otomatis menampilkan jadwal kuliah besok dan membuka daftar tugas saat diklik.</div>
               </div>
             </div>
             <div class="guide-step-item">
@@ -278,7 +277,7 @@
               alt="Ilustrasi Manajemen Tugas Portal Kurasi"
             >
             <button type="button" class="anime-bubble-btn" id="stefanusBubbleBtn" title="Klik untuk tips produktivitas berikutnya">
-              Kelola jadwal tugas mingguan langsung ke Google Tasks dan tambahkan referensi video pilihan untuk memperkaya materi kelas.
+              Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.
             </button>
           </div>
         </div>
@@ -368,7 +367,8 @@
               <polyline points="9 18 15 12 9 6"/>
             </svg>
           </button>
-        </div>      </div>
+        </div>
+      </div>
 
     </div>
 
@@ -380,58 +380,44 @@
     </div>
   </section>
 
-  <!-- 2B. Pengingat & Update Mingguan (Custom Task -> Google Tasks) -->
-  <section class="weekly-card collapsed" id="weeklyCard">
-    <div class="weekly-top">
-      <h3>
-        <svg class="ic-tool" style="color:var(--accent-text);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="18" rx="4"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-          <rect x="7" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-          <rect x="12" y="13" width="3" height="3" rx="0.8" fill="currentColor" stroke="none"/>
-        </svg>
-        Pengingat &amp; Update Mingguan
-      </h3>
-      <button type="button" class="weekly-toggle-btn" id="weeklyToggleBtn" aria-expanded="false">
-        <span id="weeklyToggleLabel">Buka</span>
-        <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9"/>
-        </svg>
-      </button>
+  <!-- 2B. Jadwal Kuliah Besok + Pengingat & Daftar Tugas -->
+  <section class="tomorrow-task-card" id="tomorrowScheduleCard" aria-label="Jadwal Kuliah Besok dan Daftar Tugas">
+    <div class="ttc-head">
+      <div>
+        <div class="ttc-badge-row">
+          <span class="ttc-badge" id="ttcLockBadge">Terkunci</span>
+          <span class="ttc-today-pill" id="ttcTodayPill">Hari ini: -</span>
+        </div>
+        <h2 class="ttc-title" id="ttcHeading">Jadwal Kuliah Besok</h2>
+        <p class="ttc-sub" id="ttcSubInfo">Memuat jadwal kuliah besok...</p>
+      </div>
+      <div class="ttc-actions">
+        <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcToggleAllBtn">Semua Jadwal</button>
+        <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcEditToggleBtn">Edit Jadwal</button>
+        <button type="button" class="ttc-btn ttc-btn-primary" id="ttcSaveLockBtn" style="display:none;">Simpan &amp; Kunci</button>
+      </div>
     </div>
-    <div class="weekly-body">
-      <p class="weekly-desc">
-        Dirancang untuk mahasiswa kelas pekerja agar jadwal tontonan video kurasi dan tugas kuliah mingguan tidak terlewat.
-      </p>
-      <ul class="weekly-tasks">
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w1"> Tonton minimal 2 video kurasi materi pekan ini</label></li>
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w2"> Cek rekomendasi video baru / update catatan pekanan</label></li>
-        <li><label><input type="checkbox" class="weekly-cb" data-wid="w3"> Selesaikan tugas mingguan kuliah &amp; setel pengingat rutin</label></li>
-      </ul>
 
-      <div class="custom-task-box">
-        <div class="custom-task-label">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-          </svg>
-          Tulis Pengingat Tugas Custom (Salin ke Google Tasks)
+    <!-- Daftar Matkul Besok (Klik untuk buka info tugas & pengingat) -->
+    <div class="tomorrow-list" id="tomorrowCourseList"></div>
+
+    <!-- Rekap Semua Jadwal Mingguan (Terbuka saat tombol "Semua Jadwal" diklik) -->
+    <div class="ttc-all-schedule" id="ttcAllScheduleBox" style="display:none;"></div>
+
+    <!-- Panel Detail Tugas & Pengingat (Terbuka saat matkul diklik) -->
+    <div class="ttc-detail-panel" id="ttcDetailPanel" style="display:none;">
+      <div class="ttc-detail-header">
+        <div>
+          <div class="ttc-detail-label" id="ttcDetailDayLabel">Detail &amp; Daftar Tugas</div>
+          <h3 class="ttc-detail-course" id="ttcSelectedCourseTitle">-</h3>
         </div>
-        <div class="course-inline-bar" id="taskCourseInlineBar" role="group" aria-label="Pilihan Mata Kuliah">
-          <button type="button" class="course-inline-chip" data-course="Dasar Teknik Elektro">Dasar Teknik Elektro</button>
-          <button type="button" class="course-inline-chip" data-course="Kalkulus Dasar">Kalkulus Dasar</button>
-          <button type="button" class="course-inline-chip" data-course="Fisika">Fisika</button>
-          <button type="button" class="course-inline-chip" data-course="Aljabar Linear">Aljabar Linear</button>
-          <button type="button" class="course-inline-chip" data-course="Kimia">Kimia</button>
-          <button type="button" class="course-inline-chip" data-course="Pemrograman Dasar">Pemrograman Dasar</button>
-          <button type="button" class="course-inline-chip" data-course="Basic English for International Communication (BEIC)">Basic English (BEIC)</button>
-          <button type="button" class="course-inline-chip" data-course="Bahasa Indonesia">Bahasa Indonesia</button>
-          <button type="button" class="course-inline-chip" data-course="Pendidikan Kewarganegaraan (PKn)">PKn</button>
-        </div>
-        <input type="text" id="customTaskCourse" autocomplete="off" placeholder="Judul Mata Kuliah (geser/ketuk pilihan di atas atau ketik manual)...">
-        <div class="category-chip-row" id="taskCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
+        <button type="button" class="ttc-close-btn" id="ttcCloseDetailBtn" title="Tutup detail">&#10005;</button>
+      </div>
+
+      <div class="ttc-task-items" id="ttcTaskItemsList"></div>
+
+      <div class="ttc-add-task-box">
+        <div class="category-chip-row" id="ttcCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
           <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
           <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
           <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
@@ -439,25 +425,18 @@
           <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
           <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
         </div>
-        <input type="text" id="customTaskNote" placeholder="Ketuk kategori di atas atau tulis catatan tugas manual...">
-      </div>
-
-      <div class="weekly-actions">
-        <button type="button" class="tasks-link-btn" id="syncGoogleTasksBtn">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"/>
-          </svg>
-          Salin &amp; Buka Google Tasks
-        </button>
-        <button type="button" class="mini-action" id="copyWeeklyTaskBtn" style="flex:0 1 auto; padding:7px 13px; font-size:12px;">
-          <svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2"/>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          Salin Teks Tugas
-        </button>
+        <input type="text" id="ttcNewTaskInput" placeholder="Tulis tugas / pengingat (mis. Kerjakan latihan soal hal. 12)..." />
+        <input type="text" id="ttcNewTaskDeadline" placeholder="Deadline / catatan jam (opsional, mis. Besok 19.00)" />
+        <div class="ttc-add-task-btns">
+          <button type="button" class="ttc-btn ttc-btn-success" id="ttcAddTaskBtn">+ Simpan Tugas</button>
+          <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcCopyTaskBtn">Salin Pengingat</button>
+          <button type="button" class="ttc-btn ttc-btn-primary" id="ttcOpenGTasksBtn">Buka Google Tasks</button>
+        </div>
       </div>
     </div>
+
+    <!-- Editor Jadwal Mingguan (Muncul saat mode Edit Jadwal aktif) -->
+    <div class="ttc-editor-grid" id="ttcWeeklyEditor" style="display:none;"></div>
   </section>
 
   <!-- 2C. Riwayat Tontonan Video & Deteksi Skip -->
@@ -523,7 +502,7 @@
     </div>
   </div>
 
-  <!-- Pemutar Video Aktif Persisten (tetap berjalan saat membuka Ringkasan / Istilah) -->
+  <!-- Pemutar Video Aktif Persisten (mengunci di bawah layar tanpa bingkai) -->
   <div class="persistent-video-bar" id="persistentVideoBar" aria-live="polite">
     <div class="pvb-header">
       <div class="pvb-title-wrap">
@@ -684,6 +663,5 @@
 <script src="./data.js"></script>
 <script src="./watch-tracker.js"></script>
 <script type="module" src="./app.js"></script>
-<script type="module" src="./group-tugas.js"></script>
 </body>
 </html>
