@@ -1069,6 +1069,7 @@ function syncDockedCardPosition(item) {
     if (!isMobilePhoneDevice()) {
       document.body.classList.add("has-persistent-video");
     }
+    window.clampFloatingVideoToViewport?.();
   }
 }
 
@@ -1096,8 +1097,11 @@ function placeVideoPlayer(item) {
   } else {
     resetAnchoredCardStyle();
     pvbEl.classList.add("active");
-    document.body.classList.add("has-persistent-video");
+    if (!isMobilePhoneDevice()) {
+      document.body.classList.add("has-persistent-video");
+    }
     pvbDockBtn.textContent = "Pindah ke Kartu";
+    window.clampFloatingVideoToViewport?.();
   }
 }
 
@@ -1141,38 +1145,18 @@ pvbCloseBtn.addEventListener("click", () => {
   renderCards();
 });
 
-// Fitur geser (drag) & perbesar/perkecil khusus mode laptop/desktop (>= 768px)
+// Fitur geser (drag) & perbesar/perkecil khusus mode laptop/PC (!isMobilePhoneDevice && >= 768px)
 (function initDesktopFloatingVideoControls() {
   if (!pvbEl) return;
 
-  const isDesktopViewport = () => window.matchMedia("(min-width: 768px)").matches;
+  // Hanya aktif di laptop/PC sungguhan; mode HP (satu layar maupun desktop site HP) tidak tersentuh
+  const isLaptopDesktop = () =>
+    !isMobilePhoneDevice() &&
+    !document.documentElement.classList.contains("mobile-phone-mode") &&
+    window.matchMedia("(min-width: 768px)").matches;
+
   const pvbHeaderEl = pvbEl.querySelector(".pvb-header");
   const pvbActionsEl = pvbEl.querySelector(".pvb-actions");
-
-  const sizeBtn = document.createElement("button");
-  sizeBtn.type = "button";
-  sizeBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
-  sizeBtn.id = "pvbResizeCycleBtn";
-  sizeBtn.title = "Ubah ukuran jendela video (Kecil / Sedang / Besar)";
-  sizeBtn.textContent = "Perbesar";
-
-  const resetPosBtn = document.createElement("button");
-  resetPosBtn.type = "button";
-  resetPosBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
-  resetPosBtn.id = "pvbResetPosBtn";
-  resetPosBtn.title = "Kembalikan ke pojok kiri bawah";
-  resetPosBtn.textContent = "Pojok";
-
-  if (pvbActionsEl && pvbCloseBtn) {
-    pvbActionsEl.insertBefore(sizeBtn, pvbCloseBtn);
-    pvbActionsEl.insertBefore(resetPosBtn, pvbCloseBtn);
-  }
-
-  const resizeHandle = document.createElement("div");
-  resizeHandle.className = "pvb-resize-handle pvb-desktop-only-handle";
-  resizeHandle.title = "Tarik untuk memperbesar atau memperkecil";
-  resizeHandle.innerHTML = "&#8599;";
-  pvbEl.appendChild(resizeHandle);
 
   const SIZE_PRESETS = [
     { label: "Perbesar", width: 420 },
@@ -1181,15 +1165,96 @@ pvbCloseBtn.addEventListener("click", () => {
   ];
   let sizeIdx = 0;
 
+  let sizeBtn = document.getElementById("pvbResizeCycleBtn");
+  if (!sizeBtn) {
+    sizeBtn = document.createElement("button");
+    sizeBtn.type = "button";
+    sizeBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+    sizeBtn.id = "pvbResizeCycleBtn";
+    sizeBtn.title = "Ubah ukuran jendela video (Kecil / Sedang / Besar)";
+  }
+  sizeBtn.textContent = SIZE_PRESETS[(sizeIdx + 1) % SIZE_PRESETS.length].label;
+
+  let resetPosBtn = document.getElementById("pvbResetPosBtn");
+  if (!resetPosBtn) {
+    resetPosBtn = document.createElement("button");
+    resetPosBtn.type = "button";
+    resetPosBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+    resetPosBtn.id = "pvbResetPosBtn";
+    resetPosBtn.title = "Kembalikan ke pojok kiri bawah";
+    resetPosBtn.textContent = "Pojok";
+  }
+
+  if (pvbActionsEl && pvbCloseBtn) {
+    if (!resetPosBtn.parentElement) pvbActionsEl.insertBefore(resetPosBtn, pvbCloseBtn);
+    if (!sizeBtn.parentElement) pvbActionsEl.insertBefore(sizeBtn, resetPosBtn);
+  }
+
+  let resizeHandle = pvbEl.querySelector(".pvb-resize-handle");
+  if (!resizeHandle) {
+    resizeHandle = document.createElement("div");
+    resizeHandle.className = "pvb-resize-handle pvb-desktop-only-handle";
+    resizeHandle.title = "Tarik untuk memperbesar atau memperkecil";
+    resizeHandle.innerHTML = "&#8599;";
+    pvbEl.appendChild(resizeHandle);
+  }
+
+  function clampFloatingVideoToViewport() {
+    if (!isLaptopDesktop() || !pvbEl.classList.contains("active") || videoDockedInCard) return;
+
+    const margin = 12;
+    const minW = 260;
+    const maxW = Math.max(minW, window.innerWidth - margin * 2);
+    const currentStyleW = parseFloat(pvbEl.style.width);
+    const targetW = Math.min(
+      Math.max(minW, Number.isFinite(currentStyleW) && currentStyleW > 0 ? currentStyleW : SIZE_PRESETS[sizeIdx].width),
+      maxW
+    );
+
+    pvbEl.style.width = `${Math.round(targetW)}px`;
+    pvbEl.style.maxWidth = `calc(100vw - ${margin * 2}px)`;
+
+    const hasExplicitLeft = pvbEl.style.left && pvbEl.style.left !== "auto";
+    const hasExplicitTop = pvbEl.style.top && pvbEl.style.top !== "auto";
+
+    if (hasExplicitLeft || hasExplicitTop) {
+      const rect = pvbEl.getBoundingClientRect();
+      const elW = rect.width || targetW;
+      const elH = rect.height || 240;
+      const maxLeft = Math.max(margin, window.innerWidth - elW - margin);
+      const maxTop = Math.max(margin, window.innerHeight - elH - margin);
+
+      const curLeft = hasExplicitLeft ? parseFloat(pvbEl.style.left) : rect.left;
+      const curTop = hasExplicitTop ? parseFloat(pvbEl.style.top) : rect.top;
+
+      const clampedLeft = Math.min(Math.max(margin, Number.isFinite(curLeft) ? curLeft : margin), maxLeft);
+      const clampedTop = Math.min(Math.max(margin, Number.isFinite(curTop) ? curTop : margin), maxTop);
+
+      pvbEl.style.left = `${Math.round(clampedLeft)}px`;
+      pvbEl.style.top = `${Math.round(clampedTop)}px`;
+      pvbEl.style.right = "auto";
+      pvbEl.style.bottom = "auto";
+    } else {
+      pvbEl.style.top = "auto";
+      pvbEl.style.right = "auto";
+      pvbEl.style.left = "18px";
+      pvbEl.style.bottom = "18px";
+    }
+  }
+
+  window.clampFloatingVideoToViewport = clampFloatingVideoToViewport;
+
   function applyDesktopWidth(pxWidth) {
-    if (!isDesktopViewport()) return;
-    const maxW = Math.max(260, window.innerWidth - 32);
-    const clampedW = Math.min(Math.max(250, pxWidth), maxW);
-    pvbEl.style.width = clampedW + "px";
+    if (!isLaptopDesktop()) return;
+    const maxW = Math.max(260, window.innerWidth - 24);
+    const clampedW = Math.min(Math.max(260, pxWidth), maxW);
+    pvbEl.style.width = `${Math.round(clampedW)}px`;
     pvbEl.style.maxWidth = "calc(100vw - 24px)";
+    clampFloatingVideoToViewport();
   }
 
   function resetToBottomLeft() {
+    if (!isLaptopDesktop()) return;
     pvbEl.style.top = "auto";
     pvbEl.style.right = "auto";
     pvbEl.style.left = "18px";
@@ -1199,7 +1264,7 @@ pvbCloseBtn.addEventListener("click", () => {
 
   sizeBtn.addEventListener("click", e => {
     e.stopPropagation();
-    if (!isDesktopViewport()) return;
+    if (!isLaptopDesktop()) return;
     sizeIdx = (sizeIdx + 1) % SIZE_PRESETS.length;
     applyDesktopWidth(SIZE_PRESETS[sizeIdx].width);
     sizeBtn.textContent = SIZE_PRESETS[(sizeIdx + 1) % SIZE_PRESETS.length].label;
@@ -1207,7 +1272,7 @@ pvbCloseBtn.addEventListener("click", () => {
 
   resetPosBtn.addEventListener("click", e => {
     e.stopPropagation();
-    if (!isDesktopViewport()) return;
+    if (!isLaptopDesktop()) return;
     sizeIdx = 0;
     sizeBtn.textContent = SIZE_PRESETS[1].label;
     resetToBottomLeft();
@@ -1221,7 +1286,7 @@ pvbCloseBtn.addEventListener("click", () => {
   let origTop = 0;
 
   pvbHeaderEl?.addEventListener("mousedown", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopDesktop() || videoDockedInCard) return;
     if (e.target.closest("button, a")) return;
     isDragging = true;
     const rect = pvbEl.getBoundingClientRect();
@@ -1229,8 +1294,8 @@ pvbCloseBtn.addEventListener("click", () => {
     origTop = rect.top;
     dragStartX = e.clientX;
     dragStartY = e.clientY;
-    pvbEl.style.left = origLeft + "px";
-    pvbEl.style.top = origTop + "px";
+    pvbEl.style.left = `${Math.round(origLeft)}px`;
+    pvbEl.style.top = `${Math.round(origTop)}px`;
     pvbEl.style.right = "auto";
     pvbEl.style.bottom = "auto";
     pvbEl.classList.add("is-interacting");
@@ -1243,21 +1308,20 @@ pvbCloseBtn.addEventListener("click", () => {
   let resizeStartX = 0;
   let resizeStartY = 0;
   let origWidth = 420;
-  let origBottom = 18;
 
   resizeHandle.addEventListener("mousedown", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopDesktop() || videoDockedInCard) return;
     isResizing = true;
     const rect = pvbEl.getBoundingClientRect();
     origWidth = rect.width;
     origLeft = rect.left;
-    origBottom = window.innerHeight - rect.bottom;
+    origTop = rect.top;
     resizeStartX = e.clientX;
     resizeStartY = e.clientY;
-    pvbEl.style.left = origLeft + "px";
-    pvbEl.style.bottom = origBottom + "px";
-    pvbEl.style.top = "auto";
+    pvbEl.style.left = `${Math.round(origLeft)}px`;
+    pvbEl.style.top = `${Math.round(origTop)}px`;
     pvbEl.style.right = "auto";
+    pvbEl.style.bottom = "auto";
     pvbEl.classList.add("is-interacting");
     document.body.classList.add("pvb-dragging");
     e.preventDefault();
@@ -1265,22 +1329,26 @@ pvbCloseBtn.addEventListener("click", () => {
   });
 
   window.addEventListener("mousemove", e => {
-    if (!isDesktopViewport()) return;
+    if (!isLaptopDesktop()) return;
     if (isDragging) {
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
       const rect = pvbEl.getBoundingClientRect();
-      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
-      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
-      const nextLeft = Math.min(Math.max(8, origLeft + dx), maxLeft);
-      const nextTop = Math.min(Math.max(8, origTop + dy), maxTop);
-      pvbEl.style.left = nextLeft + "px";
-      pvbEl.style.top = nextTop + "px";
+      const margin = 10;
+      const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
+      const nextLeft = Math.min(Math.max(margin, origLeft + dx), maxLeft);
+      const nextTop = Math.min(Math.max(margin, origTop + dy), maxTop);
+      pvbEl.style.left = `${Math.round(nextLeft)}px`;
+      pvbEl.style.top = `${Math.round(nextTop)}px`;
     } else if (isResizing) {
       const dx = e.clientX - resizeStartX;
       const dy = resizeStartY - e.clientY;
       const delta = Math.max(dx, dy);
-      applyDesktopWidth(origWidth + delta);
+      const maxAllowedWidth = Math.max(260, window.innerWidth - origLeft - 12);
+      const nextWidth = Math.min(Math.max(260, origWidth + delta), maxAllowedWidth);
+      pvbEl.style.width = `${Math.round(nextWidth)}px`;
+      clampFloatingVideoToViewport();
     }
   });
 
@@ -1290,18 +1358,21 @@ pvbCloseBtn.addEventListener("click", () => {
       isResizing = false;
       pvbEl.classList.remove("is-interacting");
       document.body.classList.remove("pvb-dragging");
+      clampFloatingVideoToViewport();
     }
   });
 
   window.addEventListener("resize", () => {
-    if (!isDesktopViewport()) {
+    if (!isLaptopDesktop()) {
       pvbEl.style.width = "";
       pvbEl.style.maxWidth = "";
       pvbEl.style.left = "";
       pvbEl.style.top = "";
       pvbEl.style.right = "";
       pvbEl.style.bottom = "";
+      return;
     }
+    clampFloatingVideoToViewport();
   });
 })();
 
@@ -2015,10 +2086,11 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
-  document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
+
+document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
   document.getElementById("ttcSaveLockBtn")?.click();
 });
-  document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
+document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
   document.getElementById("ttcEditToggleBtn")?.click();
 });
 renderTomorrowSection();

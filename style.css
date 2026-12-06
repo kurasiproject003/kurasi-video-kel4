@@ -1464,17 +1464,29 @@ body.has-persistent-video {
     color: var(--text);
   }
 
-  .persistent-video-bar.active {
+  html:not(.mobile-phone-mode) .persistent-video-bar.active {
+    z-index: 95;
     left: 18px;
     right: auto;
     bottom: 18px;
     width: clamp(320px, 28vw, 430px);
-    max-width: calc(100vw - 36px);
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
     border: 1px solid var(--border);
     border-radius: 14px;
     overflow: visible;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
     padding-top: 8px;
+  }
+
+  html:not(.mobile-phone-mode) .persistent-video-bar.active.pvb-anchored-card {
+    z-index: 75;
+    max-width: none;
+    max-height: none;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+    box-shadow: var(--shadow-card);
   }
 
   .persistent-video-bar.active .video-box {
