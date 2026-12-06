@@ -881,16 +881,128 @@ body.light-mode .slide-hero {
 .anime-bubble-btn:hover { border-color: var(--accent); color: var(--text); }
 
 /* ============================================================
-   JADWAL KULIAH BESOK + DAFTAR TUGAS & PENGINGAT
+   JADWAL KULIAH HARI INI & MINGGUAN + DAFTAR TUGAS & PENGINGAT
    ============================================================ */
-.tomorrow-task-card {
+:root {
+  --today-soft-bg: rgba(244, 63, 94, 0.13);
+  --today-soft-border: rgba(251, 113, 133, 0.42);
+  --today-soft-text: #fecdd3;
+
+  --other-soft-bg: rgba(245, 158, 11, 0.11);
+  --other-soft-border: rgba(251, 191, 36, 0.34);
+  --other-soft-text: #fde68a;
+}
+
+body.light-mode {
+  --today-soft-bg: #fff1f2;
+  --today-soft-border: #fda4af;
+  --today-soft-text: #9f1239;
+
+  --other-soft-bg: #fefce8;
+  --other-soft-border: #fde047;
+  --other-soft-text: #854d0e;
+}
+
+.tomorrow-task-card,
+.schedule-board-card {
   background: var(--surface-card);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius-lg);
   padding: 15px 16px;
   margin-bottom: 18px;
   box-shadow: var(--shadow-card);
+}
+
+.today-schedule-box {
+  margin-top: 13px;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--today-soft-bg);
+  border: 1px solid var(--today-soft-border);
+  list-style: none;
+}
+
+.today-schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--today-soft-text);
+}
+
+.today-course-card {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--today-soft-border);
+  background: var(--surface-card);
+  color: var(--text);
+  cursor: pointer;
+  margin-bottom: 8px;
+  list-style: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.today-course-card:last-child {
+  margin-bottom: 0;
+}
+
+.today-course-card:hover,
+.today-course-card.selected {
+  border-color: var(--coral);
+  transform: translateY(-1px);
+}
+
+.other-days-grid {
+  margin-top: 11px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 9px;
+}
+
+.other-day-card {
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--other-soft-bg);
+  border: 1px solid var(--other-soft-border);
+  list-style: none;
+}
+
+.other-day-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--other-soft-text);
+  margin-bottom: 6px;
+}
+
+.other-day-course-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  border: 1px solid var(--other-soft-border);
+  background: var(--surface-card);
+  color: var(--text-sec);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.other-day-course-btn:last-child {
+  margin-bottom: 0;
+}
+
+.other-day-course-btn:hover,
+.other-day-course-btn.selected {
+  border-color: #f59e0b;
+  color: var(--text);
 }
 
 .ttc-head {

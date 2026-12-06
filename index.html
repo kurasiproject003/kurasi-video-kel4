@@ -380,16 +380,16 @@
     </div>
   </section>
 
-  <!-- 2B. Jadwal Kuliah Besok + Pengingat & Daftar Tugas -->
-  <section class="tomorrow-task-card" id="tomorrowScheduleCard" aria-label="Jadwal Kuliah Besok dan Daftar Tugas">
+  <!-- 2B. Jadwal Kuliah Hari Ini & Mingguan + Pengingat & Daftar Tugas -->
+  <section class="tomorrow-task-card schedule-board-card" id="tomorrowScheduleCard" aria-label="Jadwal Kuliah Hari Ini dan Daftar Tugas">
     <div class="ttc-head">
       <div>
         <div class="ttc-badge-row">
           <span class="ttc-badge" id="ttcLockBadge">Terkunci</span>
           <span class="ttc-today-pill" id="ttcTodayPill">Hari ini: -</span>
         </div>
-        <h2 class="ttc-title" id="ttcHeading">Jadwal Kuliah Besok</h2>
-        <p class="ttc-sub" id="ttcSubInfo">Memuat jadwal kuliah besok...</p>
+        <h2 class="ttc-title" id="ttcHeading">Jadwal Kuliah Hari Ini</h2>
+        <p class="ttc-sub" id="ttcSubInfo">Memuat jadwal kuliah hari ini...</p>
       </div>
       <div class="ttc-actions">
         <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcToggleAllBtn">Semua Jadwal</button>
@@ -398,8 +398,11 @@
       </div>
     </div>
 
-    <!-- Daftar Matkul Besok (Klik untuk buka info tugas & pengingat) -->
-    <div class="tomorrow-list" id="tomorrowCourseList"></div>
+    <!-- Kartu Utama: Jadwal Hari Ini (Nuansa Merah Lembut) -->
+    <div class="today-schedule-box" id="ttcTodayScheduleList"></div>
+
+    <!-- Kartu Hari Lainnya (Nuansa Kuning Lembut) -->
+    <div class="other-days-grid" id="ttcOtherDaysList"></div>
 
     <!-- Rekap Semua Jadwal Mingguan (Terbuka saat tombol "Semua Jadwal" diklik) -->
     <div class="ttc-all-schedule" id="ttcAllScheduleBox" style="display:none;"></div>

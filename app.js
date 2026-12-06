@@ -534,14 +534,15 @@ function renderTomorrowSection() {
   const headingEl = document.getElementById("ttcHeading");
   const todayPillEl = document.getElementById("ttcTodayPill");
   const subEl = document.getElementById("ttcSubInfo");
-  const listEl = document.getElementById("tomorrowCourseList");
+  const todayBoxEl = document.getElementById("ttcTodayScheduleList");
+  const otherBoxEl = document.getElementById("ttcOtherDaysList");
   const badgeEl = document.getElementById("ttcLockBadge");
   const editBtn = document.getElementById("ttcEditToggleBtn");
   const saveBtn = document.getElementById("ttcSaveLockBtn");
   const editorEl = document.getElementById("ttcWeeklyEditor");
 
-  if (headingEl) headingEl.textContent = `Jadwal Kuliah Besok (${tomorrowHari})`;
-  if (todayPillEl) todayPillEl.textContent = `Hari ini: ${todayHari}`;
+  if (headingEl) headingEl.textContent = `Jadwal Kuliah (${todayHari})`;
+  if (todayPillEl) todayPillEl.textContent = `Hari ini: ${todayHari} • Besok: ${tomorrowHari}`;
   if (badgeEl) {
     badgeEl.textContent = ttcLocked ? "Terkunci" : "Mode Edit";
     badgeEl.classList.toggle("editing", !ttcLocked);
@@ -550,39 +551,59 @@ function renderTomorrowSection() {
   if (saveBtn) saveBtn.style.display = ttcLocked ? "none" : "inline-block";
   if (editorEl) editorEl.style.display = ttcLocked ? "none" : "grid";
 
-  const besokCourses = Array.isArray(ttcSchedule[tomorrowHari]) ? ttcSchedule[tomorrowHari] : [];
+  const todayCourses = Array.isArray(ttcSchedule[todayHari]) ? ttcSchedule[todayHari] : [];
   if (subEl) {
-    subEl.textContent = besokCourses.length > 0
-      ? `Ada ${besokCourses.length} mata kuliah untuk ${tomorrowHari}. Klik mata kuliah untuk melihat atau menambah tugas.`
-      : `Belum ada jadwal kuliah untuk ${tomorrowHari}. Klik "Edit Jadwal" untuk menyusun jadwal mingguan.`;
+    subEl.textContent = todayCourses.length > 0
+      ? `Prioritas hari ini (${todayHari}): ${todayCourses.length} mata kuliah. Klik mata kuliah untuk mengelola tugas.`
+      : `Tidak ada jadwal kuliah pada ${todayHari}. Cek jadwal hari lain atau klik "Edit Jadwal".`;
   }
 
-  if (listEl) {
-    if (besokCourses.length === 0) {
-      listEl.innerHTML = `
-        <div style="font-size:12.5px; color:var(--text-muted); padding:6px 2px;">
-          Tidak ada mata kuliah terjadwal pada <b>${tomorrowHari}</b>.
+  if (todayBoxEl) {
+    todayBoxEl.innerHTML = `
+      <div class="today-schedule-header">
+        <span>JADWAL HARI INI (${todayHari.toUpperCase()})</span>
+        <span>${todayCourses.length} Matkul</span>
+      </div>
+      ${todayCourses.length === 0
+        ? `<div style="font-size:12px; color:var(--text-muted);">Kosong / tidak ada kuliah hari ini.</div>`
+        : todayCourses.map(item => {
+            const pending = getCourseTasks(item.course).filter(t => !t.done).length;
+            const isSelected = selectedCourseForDetail === item.course;
+            return `
+              <button type="button" class="today-course-card ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${todayHari}')">
+                <div class="tomorrow-item-top">
+                  <span>${item.course}</span>
+                  <span class="tomorrow-task-count">${pending} tugas aktif</span>
+                </div>
+                <div class="tomorrow-item-meta">${item.jam ? `Jam: ${item.jam} &bull; ` : ""}Klik untuk detail tugas &amp; pengingat</div>
+              </button>
+            `;
+          }).join("")}
+    `;
+  }
+
+  if (otherBoxEl) {
+    const otherDays = TTC_ORDERED_DAYS.filter(d => d !== todayHari);
+    otherBoxEl.innerHTML = otherDays.map(hari => {
+      const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
+      const besokTag = hari === tomorrowHari ? " (Besok)" : "";
+      return `
+        <div class="other-day-card">
+          <div class="other-day-title">${hari}${besokTag}</div>
+          ${courses.length === 0
+            ? `<div style="font-size:11.5px; color:var(--text-muted);">Kosong</div>`
+            : courses.map(c => {
+                const pending = getCourseTasks(c.course).filter(t => !t.done).length;
+                const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
+                return `
+                  <button type="button" class="other-day-course-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${c.course.replace(/'/g, "\\'")}', '${hari}')">
+                    ${c.course}${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                  </button>
+                `;
+              }).join("")}
         </div>
       `;
-    } else {
-      listEl.innerHTML = besokCourses.map(item => {
-        const tasks = getCourseTasks(item.course);
-        const pendingCount = tasks.filter(t => !t.done).length;
-        const isSelected = selectedCourseForDetail === item.course;
-
-        return `
-          <button type="button" class="tomorrow-item-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${tomorrowHari}')">
-            <div class="tomorrow-item-top">
-              <span>${item.course}</span>
-              <span class="tomorrow-task-count">${pendingCount} tugas aktif</span>
-            </div>
-            <div class="tomorrow-item-meta">
-              ${item.jam ? `Jam: ${item.jam} &bull; ` : ""}Klik untuk info tugas &amp; pengingat
-            </div>
-          </button>
-        `;
-      }).join("");
-    }
+    }).join("");
   }
 
   if (!ttcLocked) {
