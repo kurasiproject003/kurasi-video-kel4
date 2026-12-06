@@ -2282,3 +2282,141 @@ body.focus-mode .focus-toolbar { display: flex; }
     padding: 0 !important;
   }
 }
+/* Tombol & Panel Daftar Tugas pada Setiap Kartu Topik */
+.tool-pills.tool-pills-4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+@media (min-width: 480px) {
+  .tool-pills.tool-pills-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.btn-tasks.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+body.light-mode .btn-tasks.active {
+  color: #b45309;
+}
+
+.card-tasks-panel {
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 12px;
+}
+
+.card-tasks-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.card-tasks-head span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.card-tasks-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 9px;
+}
+
+.card-tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 9px;
+}
+
+.card-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.card-task-check-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  color: var(--text-sec);
+  cursor: pointer;
+}
+
+.card-task-check-wrap input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.card-task-done {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.card-task-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--coral-text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.card-task-add-row {
+  display: flex;
+  gap: 6px;
+}
+
+.card-task-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+}
+
+.card-task-input:focus {
+  border-color: var(--accent);
+}
+
+.card-task-add-btn {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: none;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-task-add-btn:hover {
+  background: var(--accent-hover);
+}
