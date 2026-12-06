@@ -996,6 +996,24 @@ function matchesCourseAlias(courseName, q) {
 let activeVideoModuleId = null;
 let videoDockedInCard = false;
 
+function isMobilePhoneDevice() {
+  const ua = navigator.userAgent || "";
+  const isMobileUa = /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isSmallScreenTouch = (window.screen && window.screen.width > 0 && window.screen.width < 768) && (navigator.maxTouchPoints > 0 || "ontouchstart" in window);
+  return Boolean(isMobileUa || isSmallScreenTouch);
+}
+
+function syncMobilePhoneClass() {
+  if (!document.documentElement) return;
+  if (isMobilePhoneDevice()) {
+    document.documentElement.classList.add("mobile-phone-mode");
+  } else {
+    document.documentElement.classList.remove("mobile-phone-mode");
+  }
+}
+syncMobilePhoneClass();
+window.addEventListener("resize", syncMobilePhoneClass);
+
 const pvbEl = document.getElementById("persistentVideoBar");
 const pvbTitleEl = document.getElementById("pvbTitle");
 const pvbYtLinkEl = document.getElementById("pvbYtLink");
@@ -1014,8 +1032,49 @@ function ensureVideoIframe(ytId, title) {
   return iframe;
 }
 
+function resetAnchoredCardStyle() {
+  if (!pvbEl) return;
+  pvbEl.classList.remove("pvb-anchored-card");
+  pvbEl.style.top = "";
+  pvbEl.style.left = "";
+  pvbEl.style.width = "";
+  pvbEl.style.height = "";
+  pvbEl.style.maxWidth = "";
+}
+
+function syncDockedCardPosition(item) {
+  if (!pvbEl || !item || !videoDockedInCard) {
+    resetAnchoredCardStyle();
+    return;
+  }
+  const cardSlot = document.getElementById(`card-video-slot-${item.id}`);
+  if (!cardSlot) {
+    resetAnchoredCardStyle();
+    return;
+  }
+  const rect = cardSlot.getBoundingClientRect();
+  const isVisibleInViewport = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+  if (isVisibleInViewport) {
+    pvbEl.classList.add("active");
+    pvbEl.classList.add("pvb-anchored-card");
+    document.body.classList.remove("has-persistent-video");
+    pvbEl.style.top = `${Math.round(rect.top)}px`;
+    pvbEl.style.left = `${Math.round(rect.left)}px`;
+    pvbEl.style.width = `${Math.round(rect.width)}px`;
+    pvbEl.style.height = `${Math.round(rect.height)}px`;
+    pvbEl.style.maxWidth = `${Math.round(rect.width)}px`;
+  } else {
+    resetAnchoredCardStyle();
+    pvbEl.classList.add("active");
+    if (!isMobilePhoneDevice()) {
+      document.body.classList.add("has-persistent-video");
+    }
+  }
+}
+
 function placeVideoPlayer(item) {
   if (!item || !item.ytId) {
+    resetAnchoredCardStyle();
     pvbEl.classList.remove("active");
     document.body.classList.remove("has-persistent-video");
     pvbVideoSlotEl.innerHTML = "";
@@ -1025,25 +1084,44 @@ function placeVideoPlayer(item) {
   pvbTitleEl.textContent = `${item.course} • ${item.title}`;
   pvbYtLinkEl.href = `https://www.youtube.com/watch?v=${item.ytId}`;
 
-  const cardSlot = videoDockedInCard ? document.getElementById(`card-video-slot-${item.id}`) : null;
-  if (cardSlot) {
-    pvbEl.classList.remove("active");
-    document.body.classList.remove("has-persistent-video");
-    if (iframe.parentElement !== cardSlot) {
-      cardSlot.innerHTML = "";
-      cardSlot.appendChild(iframe);
-    }
-    pvbDockBtn.textContent = "Sematan Bawah";
+  // Pertahankan iframe tetap di pvbVideoSlotEl agar pemutaran video tidak terhenti/reload saat dipindah ke kartu
+  if (iframe.parentElement !== pvbVideoSlotEl) {
+    pvbVideoSlotEl.innerHTML = "";
+    pvbVideoSlotEl.appendChild(iframe);
+  }
+
+  if (videoDockedInCard) {
+    pvbDockBtn.textContent = "Kunci di Bawah";
+    syncDockedCardPosition(item);
   } else {
+    resetAnchoredCardStyle();
     pvbEl.classList.add("active");
     document.body.classList.add("has-persistent-video");
-    if (iframe.parentElement !== pvbVideoSlotEl) {
-      pvbVideoSlotEl.innerHTML = "";
-      pvbVideoSlotEl.appendChild(iframe);
-    }
     pvbDockBtn.textContent = "Pindah ke Kartu";
   }
 }
+
+window.undockVideoToBottom = function() {
+  videoDockedInCard = false;
+  if (activeVideoModuleId) {
+    const item = getAllModules().find(m => m.id === activeVideoModuleId);
+    placeVideoPlayer(item || null);
+  }
+};
+
+window.addEventListener("scroll", () => {
+  if (videoDockedInCard && activeVideoModuleId) {
+    const item = getAllModules().find(m => m.id === activeVideoModuleId);
+    if (item) syncDockedCardPosition(item);
+  }
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  if (videoDockedInCard && activeVideoModuleId) {
+    const item = getAllModules().find(m => m.id === activeVideoModuleId);
+    if (item) syncDockedCardPosition(item);
+  }
+});
 
 pvbDockBtn.addEventListener("click", () => {
   videoDockedInCard = !videoDockedInCard;
@@ -1056,6 +1134,7 @@ pvbDockBtn.addEventListener("click", () => {
 pvbCloseBtn.addEventListener("click", () => {
   activeVideoModuleId = null;
   videoDockedInCard = false;
+  resetAnchoredCardStyle();
   pvbEl.classList.remove("active");
   document.body.classList.remove("has-persistent-video");
   pvbVideoSlotEl.innerHTML = "";
@@ -1379,7 +1458,10 @@ function renderCards() {
           <div class="video-box">
             <div class="video-topbar">
               <span>Pemutar YouTube</span>
-              <a href="https://www.youtube.com/watch?v=${item.ytId}" target="_blank" rel="noopener noreferrer" class="ext-yt-link">${SVG_ICONS.external} Buka di YouTube</a>
+              <div class="card-video-topbar-actions">
+                <button type="button" class="mini-action" style="flex:0 1 auto; padding:4px 9px; font-size:11px;" onclick="undockVideoToBottom()">Kunci di Bawah</button>
+                <a href="https://www.youtube.com/watch?v=${item.ytId}" target="_blank" rel="noopener noreferrer" class="ext-yt-link">${SVG_ICONS.external} Buka di YouTube</a>
+              </div>
             </div>
             <div class="video-aspect" id="card-video-slot-${item.id}"></div>
           </div>

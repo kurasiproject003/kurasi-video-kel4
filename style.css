@@ -2404,3 +2404,52 @@ body:not(.light-mode) .ttc-deadline-red {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Mode HP (satu layar maupun mode desktop HP): video kurasi terkunci penuh di dasar layar, tombol Perbesar & Pojok tersembunyi */
+html.mobile-phone-mode .pvb-desktop-only-btn,
+html.mobile-phone-mode .pvb-desktop-only-handle {
+  display: none !important;
+}
+
+html.mobile-phone-mode .persistent-video-bar.active:not(.pvb-anchored-card) {
+  position: fixed !important;
+  top: auto !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 8px 0 0 0 !important;
+}
+
+html.mobile-phone-mode .persistent-video-bar.active.pvb-anchored-card {
+  position: fixed !important;
+  z-index: 75 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: var(--surface-card) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+html.mobile-phone-mode .persistent-video-bar.pvb-anchored-card .pvb-header {
+  display: none !important;
+}
+
+html.mobile-phone-mode .persistent-video-bar.pvb-anchored-card .video-box,
+html.mobile-phone-mode .persistent-video-bar.pvb-anchored-card .video-aspect,
+html.mobile-phone-mode .persistent-video-bar.pvb-anchored-card iframe {
+  width: 100% !important;
+  height: 100% !important;
+  padding-bottom: 0 !important;
+  border-radius: 12px !important;
+}
+
+.card-video-topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
