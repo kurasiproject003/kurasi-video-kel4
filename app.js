@@ -344,7 +344,7 @@ window.shareToWhatsApp = function(id) {
 };
 
 // ============================================================
-// JADWAL KULIAH BESOK + DETAIL TUGAS & SEMUA JADWAL
+// JADWAL KULIAH HARI INI + DETAIL TUGAS & JADWAL BESOK / HARI LAIN
 // ============================================================
 const TTC_SCHEDULE_KEY = "unpam_ttc_schedule_v1";
 const TTC_TASKS_KEY = "unpam_ttc_tasks_v1";
@@ -384,6 +384,7 @@ let ttcLocked = localStorage.getItem(TTC_LOCK_KEY) === null
   : localStorage.getItem(TTC_LOCK_KEY) === "true";
 
 let showAllSchedules = false;
+let showOtherDays = false;
 let selectedCourseForDetail = null;
 let selectedDayForDetail = null;
 
@@ -534,7 +535,8 @@ function renderTomorrowSection() {
   const headingEl = document.getElementById("ttcHeading");
   const todayPillEl = document.getElementById("ttcTodayPill");
   const subEl = document.getElementById("ttcSubInfo");
-  const todayBoxEl = document.getElementById("ttcTodayScheduleList");
+  const todayItemsEl = document.getElementById("ttcTodayItemsContainer");
+  const otherToggleBtn = document.getElementById("ttcOtherDaysToggleBtn");
   const otherBoxEl = document.getElementById("ttcOtherDaysList");
   const badgeEl = document.getElementById("ttcLockBadge");
   const editBtn = document.getElementById("ttcEditToggleBtn");
@@ -558,8 +560,8 @@ function renderTomorrowSection() {
       : `Tidak ada jadwal kuliah pada ${todayHari}. Cek jadwal hari lain atau klik "Edit Jadwal".`;
   }
 
-  if (todayBoxEl) {
-    todayBoxEl.innerHTML = `
+  if (todayItemsEl) {
+    todayItemsEl.innerHTML = `
       <div class="today-schedule-header">
         <span>JADWAL HARI INI (${todayHari.toUpperCase()})</span>
         <span>${todayCourses.length} Matkul</span>
@@ -582,28 +584,38 @@ function renderTomorrowSection() {
     `;
   }
 
+  if (otherToggleBtn) {
+    otherToggleBtn.textContent = showOtherDays
+      ? `Sembunyikan Jadwal (${tomorrowHari} & Hari Lain)`
+      : `Jadwal ${tomorrowHari} (Besok) & Hari Lain`;
+    otherToggleBtn.classList.toggle("active-view", showOtherDays);
+  }
+
   if (otherBoxEl) {
-    const otherDays = TTC_ORDERED_DAYS.filter(d => d !== todayHari);
-    otherBoxEl.innerHTML = otherDays.map(hari => {
-      const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
-      const besokTag = hari === tomorrowHari ? " (Besok)" : "";
-      return `
-        <div class="other-day-card">
-          <div class="other-day-title">${hari}${besokTag}</div>
-          ${courses.length === 0
-            ? `<div style="font-size:11.5px; color:var(--text-muted);">Kosong</div>`
-            : courses.map(c => {
-                const pending = getCourseTasks(c.course).filter(t => !t.done).length;
-                const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
-                return `
-                  <button type="button" class="other-day-course-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${c.course.replace(/'/g, "\\'")}', '${hari}')">
-                    ${c.course}${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
-                  </button>
-                `;
-              }).join("")}
-        </div>
-      `;
-    }).join("");
+    otherBoxEl.style.display = showOtherDays ? "grid" : "none";
+    if (showOtherDays) {
+      const otherDays = TTC_ORDERED_DAYS.filter(d => d !== todayHari);
+      otherBoxEl.innerHTML = otherDays.map(hari => {
+        const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
+        const besokTag = hari === tomorrowHari ? " (Besok)" : "";
+        return `
+          <div class="other-day-card">
+            <div class="other-day-title">${hari}${besokTag}</div>
+            ${courses.length === 0
+              ? `<div style="font-size:11.5px; color:var(--text-muted);">Kosong</div>`
+              : courses.map(c => {
+                  const pending = getCourseTasks(c.course).filter(t => !t.done).length;
+                  const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
+                  return `
+                    <button type="button" class="other-day-course-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${c.course.replace(/'/g, "\\'")}', '${hari}')">
+                      ${c.course}${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                    </button>
+                  `;
+                }).join("")}
+          </div>
+        `;
+      }).join("");
+    }
   }
 
   if (!ttcLocked) {
@@ -739,6 +751,11 @@ document.getElementById("ttcOpenGTasksBtn")?.addEventListener("click", () => {
   navigator.clipboard?.writeText(txt).catch(() => {});
   showToast("Teks disalin! Tinggal tempel di Google Tasks");
   window.open("https://tasks.google.com/", "_blank", "noopener,noreferrer");
+});
+
+document.getElementById("ttcOtherDaysToggleBtn")?.addEventListener("click", () => {
+  showOtherDays = !showOtherDays;
+  renderTomorrowSection();
 });
 
 document.getElementById("ttcToggleAllBtn")?.addEventListener("click", () => {
@@ -1428,7 +1445,7 @@ const mascotStefanusImg = document.getElementById("mascotStefanusImg");
 const stefanusBubbleBtn = document.getElementById("stefanusBubbleBtn");
 const stefanusLines = [
   "Kelola jadwal kuliah mingguan serta daftar tugas tiap mata kuliah dan salin pengingat langsung ke Google Tasks.",
-  "Tips produktivitas: klik mata kuliah pada Jadwal Kuliah Besok atau tombol Semua Jadwal untuk mengecek catatan tugas."
+  "Tips produktivitas: klik mata kuliah pada jadwal hari ini atau buka jadwal besok & hari lain lewat tombol di bagian bawah kartu hari ini."
 ];
 let stefanusIdx = 0;
 
