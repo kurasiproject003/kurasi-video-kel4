@@ -433,14 +433,19 @@
         </div>
       </div>
 
-      <!-- 1 tombol di bagian bawah kartu jadwal hari ini untuk buka/tutup jadwal besok & hari lain -->
+      <!-- 1 tombol di bagian bawah kartu jadwal hari ini untuk buka/tutup jadwal besok, hari lain dan edit jadwal -->
       <div class="today-bottom-action">
         <button type="button" class="ttc-btn ttc-btn-ghost today-other-toggle-btn" id="ttcOtherDaysToggleBtn">
           Jadwal Besok &amp; Hari Lain
         </button>
+    <button type="button" class="ttc-btn ttc-btn-ghost today-compact-btn" id="ttcInlineEditBtn">
+          Edit Jadwal
+        </button>
+        <button type="button" class="ttc-btn ttc-btn-primary today-compact-btn" id="ttcInlineSaveBtn" style="display:none;">
+          Simpan &amp; Kunci
+        </button>
       </div>
-    </div>
-
+      </div>
     <!-- Kartu Hari Lainnya (disembunyikan default, muncul saat tombol di bawah kartu hari ini diklik) -->
     <div class="other-days-grid" id="ttcOtherDaysList" style="display:none;"></div>
 
