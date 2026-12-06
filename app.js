@@ -575,7 +575,7 @@ function renderTaskDetailPanel() {
       <div class="ttc-task-left">
         <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTtcTask('${t.id}')" />
         <span class="${t.done ? "ttc-task-done" : ""}">
-          ${t.text}${t.deadline ? ` <em style="color:var(--accent-text);">(${t.deadline})</em>` : ""}
+          ${t.text}${t.deadline ? ` <span class="ttc-deadline-red">(${t.deadline})</span>` : ""}
         </span>
       </div>
       <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="deleteTtcTask('${t.id}')">Hapus</button>
@@ -690,12 +690,29 @@ function renderTomorrowSection() {
             ${courses.length === 0
               ? `<div style="font-size:11.5px; color:var(--text-muted);">Kosong</div>`
               : courses.map(c => {
-                  const pending = getCourseTasks(c.course).filter(t => !t.done).length;
+                  const allCourseTasks = getCourseTasks(c.course);
+                  const pending = allCourseTasks.filter(t => !t.done).length;
                   const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
+                  const showInlineTasks = hari === "Senin" && allCourseTasks.length > 0;
+                  const safeCourse = c.course.replace(/'/g, "\\'");
+                  const inlineTasksHtml = showInlineTasks ? `
+                    <div class="senin-task-detail-box" onclick="event.stopPropagation()">
+                      ${allCourseTasks.map(t => `
+                        <div class="senin-task-detail-row">
+                          <label class="senin-task-check-label">
+                            <input type="checkbox" ${t.done ? "checked" : ""} onchange="selectedCourseForDetail='${safeCourse}'; toggleTtcTask('${t.id}')" />
+                            <span class="${t.done ? "ttc-task-done" : ""}">${t.text}${t.deadline ? ` <span class="ttc-deadline-red">(${t.deadline})</span>` : ""}</span>
+                          </label>
+                          <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:3px 7px; font-size:10.5px;" onclick="selectedCourseForDetail='${safeCourse}'; deleteTtcTask('${t.id}')">Hapus</button>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : "";
                   return `
-                    <button type="button" class="other-day-course-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${c.course.replace(/'/g, "\\'")}', '${hari}')">
-                      ${c.course}${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
-                    </button>
+                    <div class="other-day-course-btn ${isSelected ? "selected" : ""}" style="cursor:pointer;" onclick="openCourseTaskDetail('${safeCourse}', '${hari}')">
+                      <strong>${c.course}</strong>${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                      ${inlineTasksHtml}
+                    </div>
                   `;
                 }).join("")}
           </div>
