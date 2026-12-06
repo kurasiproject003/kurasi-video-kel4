@@ -37,6 +37,7 @@ const SVG_ICONS = {
   play: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
   summary: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
   terms: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+  task: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`,
   share: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
   copy: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
   square: `<svg class="ic-tool ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/></svg>`,
@@ -63,10 +64,40 @@ const baseModulesData = (typeof TOPIK_PEMBELAJARAN !== "undefined" && Array.isAr
   ? TOPIK_PEMBELAJARAN
   : [];
 
+const TOPIC_TASKS_STORAGE_KEY = "hcdt_topic_tasks_v1";
+
+function loadTopicTasksMap() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(TOPIC_TASKS_STORAGE_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveTopicTasksMap(map) {
+  localStorage.setItem(TOPIC_TASKS_STORAGE_KEY, JSON.stringify(map));
+}
+
+function getTopicTasks(topicId) {
+  const list = topicTasksMap[topicId];
+  return Array.isArray(list) ? list : [];
+}
+
+function escapeHtmlSafe(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // State
 let customModules = JSON.parse(localStorage.getItem("hcdt_custom_videos") || "[]");
 let studiedIds = JSON.parse(localStorage.getItem("hcdt_studied_ids") || "[]");
 let respondents = JSON.parse(localStorage.getItem("hcdt_respondents") || "[]");
+let topicTasksMap = loadTopicTasksMap();
 let currentUser = null;
 let activeCourse = "all";
 let searchQuery = "";
@@ -341,6 +372,44 @@ window.shareToWhatsApp = function(id) {
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   window.open(waUrl, "_blank", "noopener,noreferrer");
+};
+
+// ============================================================
+// DAFTAR TUGAS PER KARTU TOPIK
+// ============================================================
+window.addCardTask = function(topicId) {
+  const inputEl = document.getElementById(`card-task-input-${topicId}`);
+  const text = (inputEl?.value || "").trim();
+  if (!text) {
+    showToast("Tulis tugas terlebih dahulu!");
+    return;
+  }
+  const existing = getTopicTasks(topicId);
+  topicTasksMap[topicId] = [
+    ...existing,
+    { id: "ttask-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), text, done: false }
+  ];
+  saveTopicTasksMap(topicTasksMap);
+  openPanels[topicId] = "tasks";
+  renderCards();
+  showToast("Tugas ditambahkan ke kartu!");
+};
+
+window.toggleCardTask = function(topicId, taskId) {
+  topicTasksMap[topicId] = getTopicTasks(topicId).map(t =>
+    t.id === taskId ? { ...t, done: !t.done } : t
+  );
+  saveTopicTasksMap(topicTasksMap);
+  openPanels[topicId] = "tasks";
+  renderCards();
+};
+
+window.deleteCardTask = function(topicId, taskId) {
+  topicTasksMap[topicId] = getTopicTasks(topicId).filter(t => t.id !== taskId);
+  saveTopicTasksMap(topicTasksMap);
+  openPanels[topicId] = "tasks";
+  renderCards();
+  showToast("Tugas dihapus");
 };
 
 // ============================================================
@@ -1076,6 +1145,8 @@ function renderCards() {
     const canDelete = item.isCustom && (!currentUser || !item.uid || item.uid === currentUser.uid);
     const oneParaSummary = formatSingleParagraphSummary(item);
     const enrichedGlossary = getEnrichedGlossary(item);
+    const cardTasks = getTopicTasks(item.id);
+    const pendingTaskCount = cardTasks.filter(t => !t.done).length;
 
     return `
       <article class="topic-card ${isStudied ? "studied" : ""}" id="card-${item.id}">
@@ -1091,7 +1162,7 @@ function renderCards() {
           ${canDelete ? `<button type="button" class="del-custom-btn" onclick="deleteCustomVideo('${item.id}')">Hapus</button>` : ""}
         </div>
 
-        <div class="tool-pills">
+        <div class="tool-pills tool-pills-4">
           <button type="button" class="tool-btn btn-video ${(activeTab === "video" || isPlayingThis) ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'video')">
             ${SVG_ICONS.play} ${isPlayingThis ? "Video Aktif" : "Video"}
           </button>
@@ -1100,6 +1171,9 @@ function renderCards() {
           </button>
           <button type="button" class="tool-btn btn-terms ${activeTab === "terms" ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'terms')">
             ${SVG_ICONS.terms} Istilah
+          </button>
+          <button type="button" class="tool-btn btn-tasks ${activeTab === "tasks" ? "active" : ""}" onclick="toggleDrawer('${item.id}', 'tasks')">
+            ${SVG_ICONS.task} Tugas${pendingTaskCount > 0 ? ` (${pendingTaskCount})` : ""}
           </button>
         </div>
 
@@ -1141,6 +1215,34 @@ function renderCards() {
                 <span>${g.def}</span>
               </div>
             `).join("")}
+          </div>
+        </div>
+
+        <!-- Drawer 4: Daftar Tugas Topik -->
+        <div class="drawer ${activeTab === "tasks" ? "open" : ""}">
+          <div class="card-tasks-panel">
+            <div class="card-tasks-head">
+              <strong>Daftar Tugas Topik</strong>
+              <span>${cardTasks.filter(t => t.done).length}/${cardTasks.length} selesai</span>
+            </div>
+            ${cardTasks.length === 0
+              ? `<div class="card-tasks-empty">Belum ada tugas pada kartu ini. Tambahkan tugas di bawah.</div>`
+              : `<div class="card-tasks-list">
+                  ${cardTasks.map(t => `
+                    <div class="card-task-row">
+                      <label class="card-task-check-wrap">
+                        <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleCardTask('${item.id}', '${t.id}')" />
+                        <span class="${t.done ? "card-task-done" : ""}">${escapeHtmlSafe(t.text)}</span>
+                      </label>
+                      <button type="button" class="card-task-del-btn" onclick="deleteCardTask('${item.id}', '${t.id}')" title="Hapus tugas">&#10005;</button>
+                    </div>
+                  `).join("")}
+                </div>`
+            }
+            <div class="card-task-add-row">
+              <input type="text" id="card-task-input-${item.id}" class="card-task-input" placeholder="Tulis tugas topik ini..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCardTask('${item.id}');}" />
+              <button type="button" class="card-task-add-btn" onclick="addCardTask('${item.id}')">+ Tambah</button>
+            </div>
           </div>
         </div>
       </article>
@@ -1354,7 +1456,7 @@ cardsContainer.addEventListener("click", e => {
   if (!document.body.classList.contains("focus-mode")) {
     const card = e.target.closest(".topic-card");
     if (!card) return;
-    if (e.target.closest("button, a, iframe, .drawer, .tool-pills, .btn-wa-share, .del-custom-btn")) return;
+    if (e.target.closest("button, a, iframe, input, .drawer, .tool-pills, .btn-wa-share, .del-custom-btn")) return;
     const id = card.id.replace(/^card-/, "");
     if (id) {
       window.focusSingleTopic(id);
@@ -1666,12 +1768,15 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
-  document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
+
+document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
   document.getElementById("ttcSaveLockBtn")?.click();
 });
-  document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
+
+document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
   document.getElementById("ttcEditToggleBtn")?.click();
 });
+
 renderTomorrowSection();
 updateAuthUI();
 updateProgress();
