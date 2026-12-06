@@ -913,8 +913,12 @@ body.light-mode {
   box-shadow: var(--shadow-card);
 }
 
+#tomorrowScheduleCard .ttc-head {
+  display: none;
+}
+
 .today-schedule-box {
-  margin-top: 13px;
+  margin-top: 2px;
   padding: 13px;
   border-radius: 14px;
   background: var(--today-soft-bg);
@@ -947,7 +951,7 @@ body.light-mode {
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
 
-.today-course-card:last-child {
+.today-course-card:last-of-type {
   margin-bottom: 0;
 }
 
@@ -955,6 +959,16 @@ body.light-mode {
 .today-course-card.selected {
   border-color: var(--coral);
   transform: translateY(-1px);
+}
+
+.today-bottom-action {
+  margin-top: 10px;
+  display: flex;
+}
+
+.today-other-toggle-btn {
+  width: 100%;
+  text-align: center;
 }
 
 .other-days-grid {
@@ -1114,32 +1128,6 @@ body.light-mode {
   background: var(--accent-soft);
   border-color: var(--accent);
   color: var(--accent-text);
-}
-
-.tomorrow-list {
-  margin-top: 13px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 9px;
-}
-
-.tomorrow-item-btn {
-  width: 100%;
-  text-align: left;
-  padding: 11px 13px;
-  border-radius: 12px;
-  border: 1px solid rgba(99, 102, 241, 0.32);
-  background: var(--accent-soft);
-  color: var(--text);
-  cursor: pointer;
-  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-}
-
-.tomorrow-item-btn:hover,
-.tomorrow-item-btn.selected {
-  border-color: var(--accent);
-  background: rgba(99, 102, 241, 0.22);
-  transform: translateY(-1px);
 }
 
 .tomorrow-item-top {
@@ -2282,7 +2270,3 @@ body.focus-mode .focus-toolbar { display: flex; }
     margin: 0 !important;
     padding: 0 !important;
   }
-#tomorrowScheduleCard .ttc-head {
-  display: none;
-}
-  
