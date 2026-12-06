@@ -475,6 +475,28 @@ function getCourseTasks(courseName) {
   return Array.isArray(ttcTasks[courseName]) ? ttcTasks[courseName] : [];
 }
 
+function renderCourseTasksInline(courseName) {
+  const tasks = getCourseTasks(courseName);
+  if (tasks.length === 0) {
+    return `<div class="senin-task-empty">Belum ada detail tugas tercatat.</div>`;
+  }
+  return `
+    <div class="senin-task-detail-box" onclick="event.stopPropagation();">
+      ${tasks.map(t => `
+        <div class="senin-task-detail-row">
+          <label class="senin-task-check-label">
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTtcTaskForCourse('${courseName.replace(/'/g, "\\'")}', '${t.id}')" />
+            <span class="${t.done ? "ttc-task-done" : ""}">
+              ${escapeHtmlSafe(t.text)}${t.deadline ? ` <span class="ttc-deadline-red">(${escapeHtmlSafe(t.deadline)})</span>` : ""}
+            </span>
+          </label>
+          <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:2px 7px; font-size:10.5px;" onclick="deleteTtcTaskForCourse('${courseName.replace(/'/g, "\\'")}', '${t.id}')">Hapus</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
 function renderAllSchedulesGrid() {
   const allBox = document.getElementById("ttcAllScheduleBox");
   const toggleAllBtn = document.getElementById("ttcToggleAllBtn");
@@ -498,6 +520,7 @@ function renderAllSchedulesGrid() {
     const items = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
     const isTomorrow = hari === tomorrowHari;
     const isToday = hari === todayHari;
+    const isMonday = hari === "Senin";
 
     let tagHtml = "";
     if (isTomorrow) {
@@ -518,9 +541,10 @@ function renderAllSchedulesGrid() {
               const pending = getCourseTasks(it.course).filter(t => !t.done).length;
               return `
                 <button type="button" class="ttc-day-course-btn" onclick="openCourseTaskDetail('${it.course.replace(/'/g, "\\'")}', '${hari}')">
-                  <strong>${it.course}</strong>
-                  ${it.jam ? `<br><small style="color:var(--text-muted);">${it.jam}</small>` : ""}
+                  <strong>${escapeHtmlSafe(it.course)}</strong>
+                  ${it.jam ? `<br><small style="color:var(--text-muted);">${escapeHtmlSafe(it.jam)}</small>` : ""}
                   ${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                  ${isMonday ? renderCourseTasksInline(it.course) : ""}
                 </button>
               `;
             }).join("")}
@@ -562,7 +586,7 @@ function renderTaskDetailPanel() {
       <div class="ttc-task-left">
         <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTtcTask('${t.id}')" />
         <span class="${t.done ? "ttc-task-done" : ""}">
-          ${t.text}${t.deadline ? ` <em style="color:var(--accent-text);">(${t.deadline})</em>` : ""}
+          ${escapeHtmlSafe(t.text)}${t.deadline ? ` <span class="ttc-deadline-red">(${escapeHtmlSafe(t.deadline)})</span>` : ""}
         </span>
       </div>
       <button type="button" class="ttc-btn ttc-btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="deleteTtcTask('${t.id}')">Hapus</button>
@@ -583,7 +607,7 @@ function renderWeeklyScheduleEditor() {
           ? `<div style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">Belum ada matkul</div>`
           : items.map((it, idx) => `
             <div class="ttc-editor-item">
-              <span>${it.course}${it.jam ? ` <small>(${it.jam})</small>` : ""}</span>
+              <span>${escapeHtmlSafe(it.course)}${it.jam ? ` <small>(${escapeHtmlSafe(it.jam)})</small>` : ""}</span>
               <button type="button" class="ttc-editor-del" onclick="removeTtcDayCourse('${hari}', ${idx})" title="Hapus">&#10005;</button>
             </div>
           `).join("")}
@@ -644,13 +668,15 @@ function renderTomorrowSection() {
         : todayCourses.map(item => {
             const pending = getCourseTasks(item.course).filter(t => !t.done).length;
             const isSelected = selectedCourseForDetail === item.course;
+            const showInlineTasks = todayHari === "Senin";
             return `
               <button type="button" class="today-course-card ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${todayHari}')">
                 <div class="tomorrow-item-top">
-                  <span>${item.course}</span>
+                  <span>${escapeHtmlSafe(item.course)}</span>
                   <span class="tomorrow-task-count">${pending} tugas aktif</span>
                 </div>
-                <div class="tomorrow-item-meta">${item.jam ? `Jam: ${item.jam} &bull; ` : ""}Klik untuk detail tugas &amp; pengingat</div>
+                <div class="tomorrow-item-meta">${item.jam ? `Jam: ${escapeHtmlSafe(item.jam)} &bull; ` : ""}Klik untuk detail tugas &amp; pengingat</div>
+                ${showInlineTasks ? renderCourseTasksInline(item.course) : ""}
               </button>
             `;
           }).join("")}
@@ -671,6 +697,7 @@ function renderTomorrowSection() {
       otherBoxEl.innerHTML = otherDays.map(hari => {
         const courses = Array.isArray(ttcSchedule[hari]) ? ttcSchedule[hari] : [];
         const besokTag = hari === tomorrowHari ? " (Besok)" : "";
+        const isMonday = hari === "Senin";
         return `
           <div class="other-day-card">
             <div class="other-day-title">${hari}${besokTag}</div>
@@ -681,7 +708,8 @@ function renderTomorrowSection() {
                   const isSelected = selectedCourseForDetail === c.course && selectedDayForDetail === hari;
                   return `
                     <button type="button" class="other-day-course-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${c.course.replace(/'/g, "\\'")}', '${hari}')">
-                      ${c.course}${c.jam ? `<br><small style="color:var(--text-muted);">${c.jam}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                      ${escapeHtmlSafe(c.course)}${c.jam ? `<br><small style="color:var(--text-muted);">${escapeHtmlSafe(c.jam)}</small>` : ""}${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
+                      ${isMonday ? renderCourseTasksInline(c.course) : ""}
                     </button>
                   `;
                 }).join("")}
@@ -717,6 +745,20 @@ window.toggleTtcTask = function(taskId) {
 window.deleteTtcTask = function(taskId) {
   if (!selectedCourseForDetail) return;
   ttcTasks[selectedCourseForDetail] = getCourseTasks(selectedCourseForDetail).filter(t => t.id !== taskId);
+  saveTtcData();
+  renderTomorrowSection();
+};
+
+window.toggleTtcTaskForCourse = function(courseName, taskId) {
+  ttcTasks[courseName] = getCourseTasks(courseName).map(t =>
+    t.id === taskId ? { ...t, done: !t.done } : t
+  );
+  saveTtcData();
+  renderTomorrowSection();
+};
+
+window.deleteTtcTaskForCourse = function(courseName, taskId) {
+  ttcTasks[courseName] = getCourseTasks(courseName).filter(t => t.id !== taskId);
   saveTtcData();
   renderTomorrowSection();
 };
