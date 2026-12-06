@@ -1062,6 +1062,170 @@ pvbCloseBtn.addEventListener("click", () => {
   renderCards();
 });
 
+// Fitur geser (drag) & perbesar/perkecil khusus mode laptop/desktop (>= 768px)
+(function initDesktopFloatingVideoControls() {
+  if (!pvbEl) return;
+
+  const isDesktopViewport = () => window.matchMedia("(min-width: 768px)").matches;
+  const pvbHeaderEl = pvbEl.querySelector(".pvb-header");
+  const pvbActionsEl = pvbEl.querySelector(".pvb-actions");
+
+  const sizeBtn = document.createElement("button");
+  sizeBtn.type = "button";
+  sizeBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+  sizeBtn.id = "pvbResizeCycleBtn";
+  sizeBtn.title = "Ubah ukuran jendela video (Kecil / Sedang / Besar)";
+  sizeBtn.textContent = "Perbesar";
+
+  const resetPosBtn = document.createElement("button");
+  resetPosBtn.type = "button";
+  resetPosBtn.className = "weekly-toggle-btn pvb-desktop-only-btn";
+  resetPosBtn.id = "pvbResetPosBtn";
+  resetPosBtn.title = "Kembalikan ke pojok kiri bawah";
+  resetPosBtn.textContent = "Pojok";
+
+  if (pvbActionsEl && pvbCloseBtn) {
+    pvbActionsEl.insertBefore(sizeBtn, pvbCloseBtn);
+    pvbActionsEl.insertBefore(resetPosBtn, pvbCloseBtn);
+  }
+
+  const resizeHandle = document.createElement("div");
+  resizeHandle.className = "pvb-resize-handle pvb-desktop-only-handle";
+  resizeHandle.title = "Tarik untuk memperbesar atau memperkecil";
+  resizeHandle.innerHTML = "&#8599;";
+  pvbEl.appendChild(resizeHandle);
+
+  const SIZE_PRESETS = [
+    { label: "Perbesar", width: 420 },
+    { label: "Besar", width: 580 },
+    { label: "Kecil", width: 290 }
+  ];
+  let sizeIdx = 0;
+
+  function applyDesktopWidth(pxWidth) {
+    if (!isDesktopViewport()) return;
+    const maxW = Math.max(260, window.innerWidth - 32);
+    const clampedW = Math.min(Math.max(250, pxWidth), maxW);
+    pvbEl.style.width = clampedW + "px";
+    pvbEl.style.maxWidth = "calc(100vw - 24px)";
+  }
+
+  function resetToBottomLeft() {
+    pvbEl.style.top = "auto";
+    pvbEl.style.right = "auto";
+    pvbEl.style.left = "18px";
+    pvbEl.style.bottom = "18px";
+    applyDesktopWidth(SIZE_PRESETS[sizeIdx].width);
+  }
+
+  sizeBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (!isDesktopViewport()) return;
+    sizeIdx = (sizeIdx + 1) % SIZE_PRESETS.length;
+    applyDesktopWidth(SIZE_PRESETS[sizeIdx].width);
+    sizeBtn.textContent = SIZE_PRESETS[(sizeIdx + 1) % SIZE_PRESETS.length].label;
+  });
+
+  resetPosBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    if (!isDesktopViewport()) return;
+    sizeIdx = 0;
+    sizeBtn.textContent = SIZE_PRESETS[1].label;
+    resetToBottomLeft();
+  });
+
+  // Drag jendela video di mode laptop
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let origLeft = 18;
+  let origTop = 0;
+
+  pvbHeaderEl?.addEventListener("mousedown", e => {
+    if (!isDesktopViewport()) return;
+    if (e.target.closest("button, a")) return;
+    isDragging = true;
+    const rect = pvbEl.getBoundingClientRect();
+    origLeft = rect.left;
+    origTop = rect.top;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    pvbEl.style.left = origLeft + "px";
+    pvbEl.style.top = origTop + "px";
+    pvbEl.style.right = "auto";
+    pvbEl.style.bottom = "auto";
+    pvbEl.classList.add("is-interacting");
+    document.body.classList.add("pvb-dragging");
+    e.preventDefault();
+  });
+
+  // Resize bebas via sudut kanan atas di mode laptop
+  let isResizing = false;
+  let resizeStartX = 0;
+  let resizeStartY = 0;
+  let origWidth = 420;
+  let origBottom = 18;
+
+  resizeHandle.addEventListener("mousedown", e => {
+    if (!isDesktopViewport()) return;
+    isResizing = true;
+    const rect = pvbEl.getBoundingClientRect();
+    origWidth = rect.width;
+    origLeft = rect.left;
+    origBottom = window.innerHeight - rect.bottom;
+    resizeStartX = e.clientX;
+    resizeStartY = e.clientY;
+    pvbEl.style.left = origLeft + "px";
+    pvbEl.style.bottom = origBottom + "px";
+    pvbEl.style.top = "auto";
+    pvbEl.style.right = "auto";
+    pvbEl.classList.add("is-interacting");
+    document.body.classList.add("pvb-dragging");
+    e.preventDefault();
+    e.stopPropagation();
+  });
+
+  window.addEventListener("mousemove", e => {
+    if (!isDesktopViewport()) return;
+    if (isDragging) {
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      const rect = pvbEl.getBoundingClientRect();
+      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+      const nextLeft = Math.min(Math.max(8, origLeft + dx), maxLeft);
+      const nextTop = Math.min(Math.max(8, origTop + dy), maxTop);
+      pvbEl.style.left = nextLeft + "px";
+      pvbEl.style.top = nextTop + "px";
+    } else if (isResizing) {
+      const dx = e.clientX - resizeStartX;
+      const dy = resizeStartY - e.clientY;
+      const delta = Math.max(dx, dy);
+      applyDesktopWidth(origWidth + delta);
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (isDragging || isResizing) {
+      isDragging = false;
+      isResizing = false;
+      pvbEl.classList.remove("is-interacting");
+      document.body.classList.remove("pvb-dragging");
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (!isDesktopViewport()) {
+      pvbEl.style.width = "";
+      pvbEl.style.maxWidth = "";
+      pvbEl.style.left = "";
+      pvbEl.style.top = "";
+      pvbEl.style.right = "";
+      pvbEl.style.bottom = "";
+    }
+  });
+})();
+
 function formatSingleParagraphSummary(item) {
   const cleanSummary = (item.summary || "")
     .replace(/\s*\n+\s*/g, " ")
@@ -1779,4 +1943,3 @@ renderTomorrowSection();
 updateAuthUI();
 updateProgress();
 renderCards();
-

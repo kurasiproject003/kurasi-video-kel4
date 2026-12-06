@@ -1428,8 +1428,42 @@ body.has-persistent-video {
   box-shadow: none;
 }
 
-/* Mode Laptop / Desktop: pemutar video mini mengambang di pojok kiri bawah (~1/4 layar) */
+.pvb-desktop-only-btn,
+.pvb-desktop-only-handle {
+  display: none;
+}
+
+/* Mode Laptop / Desktop (>= 768px): jendela video mini mengambang, bisa digeser & diatur ukurannya */
 @media (min-width: 768px) {
+  .pvb-desktop-only-btn {
+    display: inline-flex;
+  }
+
+  .pvb-desktop-only-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1;
+    cursor: nesw-resize;
+    z-index: 5;
+    user-select: none;
+  }
+
+  .pvb-desktop-only-handle:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
   .persistent-video-bar.active {
     left: 18px;
     right: auto;
@@ -1438,17 +1472,33 @@ body.has-persistent-video {
     max-width: calc(100vw - 36px);
     border: 1px solid var(--border);
     border-radius: 14px;
-    overflow: hidden;
+    overflow: visible;
     box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
     padding-top: 8px;
   }
 
+  .persistent-video-bar.active .video-box {
+    overflow: hidden;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+
   .persistent-video-bar .pvb-header {
-    padding: 0 10px 6px 10px;
+    padding: 0 28px 6px 10px;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .persistent-video-bar.is-interacting .pvb-header {
+    cursor: grabbing;
   }
 
   .persistent-video-bar .pvb-title {
     font-size: 11.5px;
+  }
+
+  body.pvb-dragging iframe {
+    pointer-events: none;
   }
 
   body.has-persistent-video {
