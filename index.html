@@ -249,7 +249,7 @@
               <span class="guide-step-num">4</span>
               <div>
                 <div class="guide-step-title">Jadwal Kuliah Besok &amp; Daftar Tugas</div>
-                <div class="guide-step-desc">Susun dan kunci jadwal kuliah mingguanmu; kartu utama otomatis menampilkan jadwal kuliah besok dan membuka daftar tugas saat diklik.</div>
+                <div class="guide-step-desc">Susun dan kunci jadwal kuliah mingguanmu; kartu utama otomatis menampilkan jadwal kuliah hari ini dan membuka daftar tugas di dalamnya saat diklik.</div>
               </div>
             </div>
             <div class="guide-step-item">
@@ -398,47 +398,56 @@
       </div>
     </div>
 
-    <!-- Kartu Utama: Jadwal Hari Ini (Nuansa Merah Lembut) -->
-    <div class="today-schedule-box" id="ttcTodayScheduleList"></div>
+    <!-- Kartu Utama: Jadwal Hari Ini + Detail Tugas di Dalamnya + 1 Tombol Jadwal Besok & Hari Lain -->
+    <div class="today-schedule-box" id="ttcTodayScheduleList">
+      <div id="ttcTodayItemsContainer"></div>
 
-    <!-- Kartu Hari Lainnya (Nuansa Kuning Lembut) -->
-    <div class="other-days-grid" id="ttcOtherDaysList"></div>
-
-    <!-- Rekap Semua Jadwal Mingguan (Terbuka saat tombol "Semua Jadwal" diklik) -->
-    <div class="ttc-all-schedule" id="ttcAllScheduleBox" style="display:none;"></div>
-
-    <!-- Panel Detail Tugas & Pengingat (Terbuka saat matkul diklik) -->
-    <div class="ttc-detail-panel" id="ttcDetailPanel" style="display:none;">
-      <div class="ttc-detail-header">
-        <div>
-          <div class="ttc-detail-label" id="ttcDetailDayLabel">Detail &amp; Daftar Tugas</div>
-          <h3 class="ttc-detail-course" id="ttcSelectedCourseTitle">-</h3>
+      <!-- Detail/Daftar Tugas berada di dalam kartu jadwal hari ini -->
+      <div class="ttc-detail-panel" id="ttcDetailPanel" style="display:none;">
+        <div class="ttc-detail-header">
+          <div>
+            <div class="ttc-detail-label" id="ttcDetailDayLabel">Detail &amp; Daftar Tugas</div>
+            <h3 class="ttc-detail-course" id="ttcSelectedCourseTitle">-</h3>
+          </div>
+          <button type="button" class="ttc-close-btn" id="ttcCloseDetailBtn" title="Tutup detail">&#10005;</button>
         </div>
-        <button type="button" class="ttc-close-btn" id="ttcCloseDetailBtn" title="Tutup detail">&#10005;</button>
+
+        <div class="ttc-task-items" id="ttcTaskItemsList"></div>
+
+        <div class="ttc-add-task-box">
+          <div class="category-chip-row" id="ttcCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
+            <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
+            <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
+            <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
+            <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
+            <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
+            <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
+          </div>
+          <input type="text" id="ttcNewTaskInput" placeholder="Tulis tugas / pengingat (mis. Kerjakan latihan soal hal. 12)..." />
+          <input type="text" id="ttcNewTaskDeadline" placeholder="Deadline / catatan jam (opsional, mis. Besok 19.00)" />
+          <div class="ttc-add-task-btns">
+            <button type="button" class="ttc-btn ttc-btn-success" id="ttcAddTaskBtn">+ Simpan Tugas</button>
+            <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcCopyTaskBtn">Salin Pengingat</button>
+            <button type="button" class="ttc-btn ttc-btn-primary" id="ttcOpenGTasksBtn">Buka Google Tasks</button>
+          </div>
+        </div>
       </div>
 
-      <div class="ttc-task-items" id="ttcTaskItemsList"></div>
-
-      <div class="ttc-add-task-box">
-        <div class="category-chip-row" id="ttcCategoryChips" role="group" aria-label="Kategori Tugas Cepat">
-          <button type="button" class="task-cat-chip" data-prefix="[Catatan] ">Catatan</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Soal] ">Soal</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Project] ">Project</button>
-          <button type="button" class="task-cat-chip" data-prefix="[E-Learning] ">E-Learning</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Presentasi] ">Presentasi</button>
-          <button type="button" class="task-cat-chip" data-prefix="[Praktikum] ">Praktikum</button>
-        </div>
-        <input type="text" id="ttcNewTaskInput" placeholder="Tulis tugas / pengingat (mis. Kerjakan latihan soal hal. 12)..." />
-        <input type="text" id="ttcNewTaskDeadline" placeholder="Deadline / catatan jam (opsional, mis. Besok 19.00)" />
-        <div class="ttc-add-task-btns">
-          <button type="button" class="ttc-btn ttc-btn-success" id="ttcAddTaskBtn">+ Simpan Tugas</button>
-          <button type="button" class="ttc-btn ttc-btn-ghost" id="ttcCopyTaskBtn">Salin Pengingat</button>
-          <button type="button" class="ttc-btn ttc-btn-primary" id="ttcOpenGTasksBtn">Buka Google Tasks</button>
-        </div>
+      <!-- 1 tombol di bagian bawah kartu jadwal hari ini untuk buka/tutup jadwal besok & hari lain -->
+      <div class="today-bottom-action">
+        <button type="button" class="ttc-btn ttc-btn-ghost today-other-toggle-btn" id="ttcOtherDaysToggleBtn">
+          Jadwal Besok &amp; Hari Lain
+        </button>
       </div>
     </div>
 
-    <!-- Editor Jadwal Mingguan (Muncul saat mode Edit Jadwal aktif) -->
+    <!-- Kartu Hari Lainnya (disembunyikan default, muncul saat tombol di bawah kartu hari ini diklik) -->
+    <div class="other-days-grid" id="ttcOtherDaysList" style="display:none;"></div>
+
+    <!-- Rekap Semua Jadwal Mingguan -->
+    <div class="ttc-all-schedule" id="ttcAllScheduleBox" style="display:none;"></div>
+
+    <!-- Editor Jadwal Mingguan -->
     <div class="ttc-editor-grid" id="ttcWeeklyEditor" style="display:none;"></div>
   </section>
 
