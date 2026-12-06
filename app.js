@@ -331,17 +331,12 @@ window.shareToWhatsApp = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
   const portalUrl = window.location.href;
-  const pengirim = item.contributor ? `
-Rekomendasi: *${item.contributor}*` : "";
+  const pengirim = item.contributor ? `\nRekomendasi: *${item.contributor}*` : "";
   const msg =
-    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*
-` +
-    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}
-` +
-    `Topik: *${item.title}*
-` +
-    `YouTube: https://www.youtube.com/watch?v=${item.ytId}
-` +
+    `📚 *Portal Kurasi Video Kuliah (Kel. 4 — Teknik Elektro UNPAM)*\n` +
+    `Mata Kuliah: *${item.course}* (${item.week})${pengirim}\n` +
+    `Topik: *${item.title}*\n` +
+    `YouTube: https://www.youtube.com/watch?v=${item.ytId}\n` +
     `Portal: ${portalUrl}`;
 
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -452,7 +447,7 @@ function renderAllSchedulesGrid() {
           : items.map(it => {
               const pending = getCourseTasks(it.course).filter(t => !t.done).length;
               return `
-                <button type="button" class="ttc-day-course-btn" onclick="openCourseTaskDetail('${it.course.replace(/'/g, "\'")}', '${hari}')">
+                <button type="button" class="ttc-day-course-btn" onclick="openCourseTaskDetail('${it.course.replace(/'/g, "\\'")}', '${hari}')">
                   <strong>${it.course}</strong>
                   ${it.jam ? `<br><small style="color:var(--text-muted);">${it.jam}</small>` : ""}
                   ${pending > 0 ? `<br><small style="color:var(--accent-text); font-weight:700;">${pending} tugas aktif</small>` : ""}
@@ -576,7 +571,7 @@ function renderTomorrowSection() {
         const isSelected = selectedCourseForDetail === item.course;
 
         return `
-          <button type="button" class="tomorrow-item-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\'")}', '${tomorrowHari}')">
+          <button type="button" class="tomorrow-item-btn ${isSelected ? "selected" : ""}" onclick="openCourseTaskDetail('${item.course.replace(/'/g, "\\'")}', '${tomorrowHari}')">
             <div class="tomorrow-item-top">
               <span>${item.course}</span>
               <span class="tomorrow-task-count">${pendingCount} tugas aktif</span>
@@ -657,9 +652,9 @@ ttcCatChipBtns.forEach(btn => {
     const trimmed = prefix.trim();
     const current = ttcNewTaskInputEl.value;
     if (current.includes(trimmed)) {
-      const escaped = trimmed.replace(/[.*+?^${}()|[\]\]/g, "\$&");
+      const escaped = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       ttcNewTaskInputEl.value = current
-        .replace(new RegExp(`\s*${escaped}\s*`, "g"), " ")
+        .replace(new RegExp(`\\s*${escaped}\\s*`, "g"), " ")
         .trim();
     } else {
       ttcNewTaskInputEl.value = prefix + current;
@@ -705,11 +700,8 @@ function buildTtcReminderText() {
   const course = selectedCourseForDetail || "Jadwal Kuliah";
   const pendingTasks = getCourseTasks(course).filter(t => !t.done);
   if (pendingTasks.length > 0) {
-    const lines = pendingTasks.map(t => `- ${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("
-");
-    return `[${dayLabel} - ${course}]
-${lines}
-Portal: ${window.location.href}`;
+    const lines = pendingTasks.map(t => `- ${t.text}${t.deadline ? ` (${t.deadline})` : ""}`).join("\n");
+    return `[${dayLabel} - ${course}]\n${lines}\nPortal: ${window.location.href}`;
   }
   return `[${dayLabel} - ${course}] Persiapan materi & tugas kuliah — ${window.location.href}`;
 }
@@ -927,8 +919,7 @@ pvbCloseBtn.addEventListener("click", () => {
 
 function formatSingleParagraphSummary(item) {
   const cleanSummary = (item.summary || "")
-    .replace(/\s*
-+\s*/g, " ")
+    .replace(/\s*\n+\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
   const firstTerm = (item.glossary && item.glossary[0]) ? item.glossary[0].term : "";
@@ -1151,9 +1142,7 @@ window.toggleDrawer = function(id, tabName) {
 window.copySummary = function(id) {
   const item = getAllModules().find(m => m.id === id);
   if (!item) return;
-  navigator.clipboard.writeText(`${item.title}
-
-${item.summary}`).then(() => {
+  navigator.clipboard.writeText(`${item.title}\n\n${item.summary}`).then(() => {
     showToast("Ringkasan disalin!");
   });
 };
@@ -1279,11 +1268,9 @@ document.getElementById("submitFeedbackBtn").addEventListener("click", () => {
 document.getElementById("copyRekapBtn").addEventListener("click", () => {
   if (respondents.length === 0) return showToast("Belum ada data.");
   const totalAvg = (respondents.reduce((s, r) => s + Number(r.avg), 0) / respondents.length).toFixed(2);
-  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)
-`;
+  let out = `REKAP UJI KETERBACAAN HCDT (${respondents.length} Responden | Rata-rata: ${totalAvg}/5.00)\n`;
   respondents.forEach((r, i) => {
-    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}
-`;
+    out += `${i + 1}. ${r.name} [U1:${r.u1}, U2:${r.u2}, U3:${r.u3}, U4:${r.u4}, U5:${r.u5} | Avg:${r.avg}]${r.note ? ` - ${r.note}` : ""}\n`;
   });
   navigator.clipboard.writeText(out).then(() => showToast("Rekap disalin!"));
 });
