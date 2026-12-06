@@ -551,6 +551,10 @@ function renderTomorrowSection() {
   }
   if (editBtn) editBtn.textContent = ttcLocked ? "Edit Jadwal" : "Batal Edit";
   if (saveBtn) saveBtn.style.display = ttcLocked ? "none" : "inline-block";
+  const inlineEditBtn = document.getElementById("ttcInlineEditBtn");
+  const inlineSaveBtn = document.getElementById("ttcInlineSaveBtn");
+  if (inlineEditBtn) inlineEditBtn.textContent = ttcLocked ? "Edit" : "Batal";
+  if (inlineSaveBtn) inlineSaveBtn.style.display = ttcLocked ? "none" : "inline-block";
   if (editorEl) editorEl.style.display = ttcLocked ? "none" : "grid";
 
   const todayCourses = Array.isArray(ttcSchedule[todayHari]) ? ttcSchedule[todayHari] : [];
@@ -1662,7 +1666,12 @@ if (copyWatchProofBtn) {
     showToast(ok ? "Bukti rekap tontonan disalin!" : "Belum ada data tontonan untuk disalin.");
   });
 }
-
+  document.getElementById("ttcInlineSaveBtn")?.addEventListener("click", () => {
+  document.getElementById("ttcSaveLockBtn")?.click();
+});
+  document.getElementById("ttcInlineEditBtn")?.addEventListener("click", () => {
+  document.getElementById("ttcEditToggleBtn")?.click();
+});
 renderTomorrowSection();
 updateAuthUI();
 updateProgress();
